@@ -33,7 +33,7 @@ There is no application-operated server or learner account. Update and content r
 | Schemas | Zod, exporting JSON Schema | MIT |
 | Tests | Vitest, Playwright, `cargo test`, WebdriverIO Tauri service | MIT/Apache-2.0 |
 
-Use Node 24.22.1 or later in the 24 line for tooling: `ts-fsrs` v6 (the library version) requires Node 24, and `@wdio/tauri-service` 2.0 requires that minor version. Create the scheduler with an explicit `version: 'FSRS-7'` (the model version) and pin the package version. Do not use the deprecated `fsrs()` / `FSRS` API, which runs FSRS-6.
+Use Node 26.12.1 or later in the 26 line for tooling (owner decision): `ts-fsrs` v6 (the library version) requires Node 24 or later, and `@wdio/tauri-service` 2.0 requires that minimum in the 26 line. Create the scheduler with an explicit `version: 'FSRS-7'` (the model version) and pin the package version. Do not use the deprecated `fsrs()` / `FSRS` API, which runs FSRS-6.
 
 ## Repository layout
 

@@ -67,6 +67,7 @@
 | Profile code | Cannot be changed after first launch |
 | Unreadable database | Ask the learner to load a backup; without a usable one, allow starting fresh after confirmation. The unreadable file is kept untouched |
 | Stack | React, TypeScript, Vite, Tauri 2, SQLite (from `docs/archi/study-init-005.md`) |
+| Tooling Node version | Node 26 |
 
 ## Architect proposals
 

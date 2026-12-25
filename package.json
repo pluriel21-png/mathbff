@@ -1,0 +1,51 @@
+{
+  "name": "mathbff",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.12.1 <27"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=26.12.1 <27",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11.20.0 <12",
+      "onFail": "error"
+    }
+  },
+  "workspaces": [
+    "app",
+    "packages/domain",
+    "packages/content"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @mathbff/app",
+    "lint": "eslint app packages tests eslint.config.mjs vitest.config.ts playwright.config.ts --no-error-on-unmatched-pattern --max-warnings=0",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:ui": "playwright test",
+    "build": "npm run typecheck && npm run build --workspace @mathbff/app"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "jsdom": "31.3.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

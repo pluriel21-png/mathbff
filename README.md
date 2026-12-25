@@ -17,7 +17,7 @@ To start, open Copilot Chat with the **Copilot** harness, select **Dev Coordinat
 
 Before the first run:
 
-- Install Node 24.22.1 or later in the 24 line.
+- Install Node 26.12.1 or later in the 26 line.
 - Check that both model IDs appear in your model picker. If your organisation does not offer one, change the `model` line of the agent.
 
 Every agent preloads the [project-rules](.github/skills/project-rules/SKILL.md) skill. The other skills are third-party copies, pinned and reproducible with `scripts/vendor-skills.sh`; see [third-party notices](.github/THIRD-PARTY-NOTICES.md). Review the diff before committing an update, because agents follow these files as instructions.
