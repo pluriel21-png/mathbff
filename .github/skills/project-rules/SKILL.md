@@ -54,7 +54,7 @@ Edit only your area. If the task needs a change elsewhere, report it instead of 
 - Do not modify the root mockups or `docs/design/`.
 - Do not push, publish, create a GitHub repository, or add a paid service, server, telemetry or third-party data flow.
 - Only the Dev Coordinator commits, to a local Git repository.
-- Do not install or upgrade system tools (Node, Rust, targets) without the owner's approval. Report what is missing. Tooling needs Node 24.22.1 or later in the 24 line.
+- Do not install or upgrade system tools (Node, Rust, targets) without the owner's approval. Report what is missing. Tooling needs Node 26.12.1 or later in the 26 line.
 
 ## Report format
 
