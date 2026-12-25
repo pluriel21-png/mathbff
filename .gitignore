@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+target/
+coverage/
+playwright-report/
+test-results/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Keys and secrets
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Environment files
+.env
+.env.*

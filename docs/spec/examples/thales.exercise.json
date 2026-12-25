@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "type": "guided-slots",
+  "id": "thales-missing-length-1",
+  "version": 1,
+  "status": "draft",
+  "statement": {
+    "title": "Une longueur à retrouver",
+    "text": "Dans le triangle $ABC$, $D$ appartient au segment $[AB]$ et $E$ appartient au segment $[AC]$. Les droites $(DE)$ et $(BC)$ sont parallèles.",
+    "known": ["$AD = 4$ cm", "$DB = 2$ cm", "$AE = 6$ cm"],
+    "goal": "Trouver la longueur $EC$."
+  },
+  "figure": {
+    "boundingBox": [-1, 8, 11, -1],
+    "keepAspectRatio": true,
+    "axes": false,
+    "alt": "Triangle ABC ; D sur [AB], E sur [AC] ; (DE) parallèle à (BC). AD = 4 cm, DB = 2 cm, AE = 6 cm ; on cherche EC.",
+    "caption": "Figure non nécessairement à l’échelle.",
+    "elements": [
+      { "id": "A", "kind": "point", "at": [5, 7], "label": "A" },
+      { "id": "B", "kind": "point", "at": [0, 0], "label": "B" },
+      { "id": "C", "kind": "point", "at": [10, 0], "label": "C" },
+      { "id": "AB", "kind": "segment", "points": ["A", "B"] },
+      { "id": "AC", "kind": "segment", "points": ["A", "C"] },
+      { "id": "BC", "kind": "segment", "points": ["B", "C"] },
+      { "id": "D", "kind": "pointOn", "on": "AB", "ratio": 0.6667, "label": "D", "draggable": false },
+      { "id": "E", "kind": "pointOn", "on": "AC", "ratio": 0.6667, "label": "E", "draggable": false },
+      { "id": "DE", "kind": "segment", "points": ["D", "E"] },
+      { "id": "par", "kind": "parallelMarks", "segments": ["DE", "BC"] },
+      { "id": "mAD", "kind": "lengthLabel", "points": ["A", "D"], "text": "4 cm" },
+      { "id": "mDB", "kind": "lengthLabel", "points": ["D", "B"], "text": "2 cm" },
+      { "id": "mAE", "kind": "lengthLabel", "points": ["A", "E"], "text": "6 cm" },
+      { "id": "mEC", "kind": "lengthLabel", "points": ["E", "C"], "text": "?" }
+    ]
+  },
+  "stages": [
+    {
+      "id": "recognise",
+      "skillId": "thales-recognise",
+      "title": "Choisir une méthode",
+      "description": "Quelles données permettent d’utiliser un théorème et d’écrire une proportion ?",
+      "solution": [
+        "$A$, $D$, $B$ sont alignés et $A$, $E$, $C$ sont alignés ; $(DE)$ et $(BC)$ sont parallèles.",
+        "Le théorème de Thalès donne $\\frac{AD}{AB} = \\frac{AE}{AC}$."
+      ],
+      "graphDescription": "Les deux premières données conduisent à un résultat, qui conduit à une proportion.",
+      "edges": [["alignment", "theorem"], ["parallel", "theorem"], ["theorem", "ratio"]],
+      "slots": [
+        {
+          "id": "alignment",
+          "label": "Les alignements",
+          "accept": ["align"],
+          "fixed": "align",
+          "hints": [
+            "Observe les points situés sur les côtés du triangle.",
+            "Quels trois points sont sur $[AB]$ ? Et sur $[AC]$ ?",
+            "$A$, $D$, $B$ sont alignés et $A$, $E$, $C$ sont alignés."
+          ]
+        },
+        {
+          "id": "parallel",
+          "label": "Les droites",
+          "accept": ["parallel"],
+          "hints": [
+            "Cherche la relation donnée entre deux droites.",
+            "Quelle relation relie $(DE)$ et $(BC)$ ?",
+            "Les droites $(DE)$ et $(BC)$ sont parallèles."
+          ]
+        },
+        {
+          "id": "theorem",
+          "label": "Le théorème",
+          "accept": ["thales"],
+          "wide": true,
+          "hints": [
+            "Quel résultat relie ces données à des proportions ?",
+            "Pense aux alignements et aux droites parallèles.",
+            "Ces conditions permettent d’utiliser le théorème de Thalès."
+          ]
+        },
+        {
+          "id": "ratio",
+          "label": "Une proportion",
+          "accept": ["ratio", "inverse"],
+          "wide": true,
+          "hints": [
+            "Compare les côtés correspondants des deux triangles.",
+            "Garde le même ordre : petit sur grand, ou grand sur petit, dans les deux rapports.",
+            "$\\frac{AD}{AB} = \\frac{AE}{AC}$, ou bien $\\frac{AB}{AD} = \\frac{AC}{AE}$."
+          ]
+        }
+      ],
+      "cards": [
+        { "id": "align", "text": "$A$, $D$, $B$ alignés et $A$, $E$, $C$ alignés" },
+        { "id": "parallel", "text": "$(DE)$ parallèle à $(BC)$" },
+        { "id": "thales", "text": "Théorème de Thalès" },
+        { "id": "ratio", "text": "$\\frac{AD}{AB} = \\frac{AE}{AC}$" },
+        { "id": "inverse", "text": "$\\frac{AB}{AD} = \\frac{AC}{AE}$" }
+      ],
+      "distractorCount": 3,
+      "distractors": [
+        { "id": "wrong-align", "text": "$A$, $D$, $E$ alignés", "diagnostic": "L’énoncé place $D$ et $E$ sur deux côtés du triangle. Cet alignement n’est pas donné." },
+        { "id": "perpendicular", "text": "$(DE)$ perpendiculaire à $(BC)$", "diagnostic": "Compare la relation de cette carte à celle qui est donnée entre les droites." },
+        { "id": "pythagoras", "text": "Théorème de Pythagore", "diagnostic": "Aucun angle droit n’est indiqué ; on ne peut donc pas appliquer le théorème de Pythagore ici." },
+        { "id": "wrong-ratio", "text": "$\\frac{AD}{AE} = \\frac{AC}{AB}$", "diagnostic": "Vérifie l’ordre des longueurs dans les deux rapports." },
+        { "id": "midpoint", "text": "$D$ est le milieu de $[AB]$", "diagnostic": "Pour être le milieu, $D$ doit partager $[AB]$ en deux longueurs égales. Compare $AD$ et $DB$." }
+      ]
+    }
+  ],
+  "solution": [
+    "Avec $D$ sur $[AB]$, $E$ sur $[AC]$ et $(DE) \\parallel (BC)$, le théorème de Thalès donne $\\frac{AD}{AB} = \\frac{AE}{AC}$.",
+    "$AB = 4 + 2 = 6$ cm et $AC = 6 + EC$, donc $\\frac{4}{6} = \\frac{6}{6 + EC}$.",
+    "$6 + EC = AC > 0$ car $E$ est sur $[AC]$ et $AE = 6$ cm. On peut donc multiplier les deux membres par $6(6 + EC)$.",
+    "$4(6 + EC) = 36$, puis $4 \\times EC = 12$. Donc $EC = 3$ cm."
+  ],
+  "checks": ["4 / (4 + 2) == 6 / (6 + 3)"]
+}

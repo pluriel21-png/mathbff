@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1728" height="896" viewBox="0 0 1728 896" role="img" aria-labelledby="t">
+<title id="t">21 · Session ended and backed up</title>
+<rect width="1728" height="896" fill="#ffffff"/>
+<text x="24" y="30" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#566a60" letter-spacing="1.2">F · SESSION END</text>
+<text x="24" y="56" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" fill="#1f3a33">21 · Session ended and backed up</text>
+<text x="1328" y="86" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#2f46b5" letter-spacing="1.2">DESIGN NOTES</text>
+<circle cx="1340" cy="113" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="117" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="1360" y="116.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Calm summary: a count only. A motivational report</text>
+<text x="1360" y="137.2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">is future work (spec 07).</text>
+<circle cx="1340" cy="165.6" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="169.6" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="1360" y="169.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">“File written”, never “uploaded”.</text>
+<circle cx="1340" cy="197.9" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="201.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1360" y="201.8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Separates what is safe (local) from what failed</text>
+<text x="1360" y="222.1" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">(backup), with two ways to recover. On app quit, a</text>
+<text x="1360" y="242.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">failure must not trap the learner.</text>
+<text x="1328" y="277.80000000000007" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#2f46b5" letter-spacing="1.2">NEXT</text>
+<text x="1328" y="300.7" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">→ 06 or 07 Home.</text>
+<g transform="translate(24,72)">
+<rect x="0" y="0" width="1280" height="800" rx="12" fill="#f6f5ef" stroke="#b9c4b8" stroke-width="1"/>
+<path d="M0 30 v-18 a12 12 0 0 1 12 -12 h1256 a12 12 0 0 1 12 12 v18 z" fill="#e9ebe4" stroke="none" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="18" cy="15" r="6" fill="#ec6a5e" stroke="none" stroke-width="1"/>
+<circle cx="38" cy="15" r="6" fill="#f4bf4f" stroke="none" stroke-width="1"/>
+<circle cx="58" cy="15" r="6" fill="#61c554" stroke="none" stroke-width="1"/>
+<text x="640" y="19" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#566a60" text-anchor="middle">‹Nom de l’application›</text>
+<rect x="0" y="30" width="1280" height="56" rx="0" fill="#fbfbf8" stroke="none" stroke-width="1"/>
+<path d="M0 86 h1280" fill="none" stroke="#e4eae1" stroke-width="1" stroke-linejoin="round"/>
+<rect x="20" y="42" width="32" height="32" rx="9" fill="#d8e6d9" stroke="none" stroke-width="1"/>
+<text x="36" y="66" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="400" fill="#285247" text-anchor="middle">✳</text>
+<rect x="72" y="43" width="105.31640000000002" height="30" rx="15" fill="#285247" stroke="none" stroke-width="1"/>
+<text x="124.65820000000001" y="63" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">Aujourd’hui</text>
+<text x="226.55120000000002" y="63" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#33514a" text-anchor="middle">Explorer</text>
+<text x="333.71240000000006" y="63" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#33514a" text-anchor="middle">Leçons vues</text>
+<text x="438.79600000000005" y="63" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#33514a" text-anchor="middle">Progrès</text>
+<text x="531.5624" y="63" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#33514a" text-anchor="middle">Réglages</text>
+<rect x="955.3136000000001" y="45" width="222.68639999999996" height="26" rx="13" fill="#f5f9f2" stroke="#e4eae1" stroke-width="1"/>
+<text x="1066.6568" y="62" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#566a60" text-anchor="middle">Sauvegarde : fichier écrit à 17:35</text>
+<text x="1260" y="63" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" text-anchor="end">p-7f3k</text>
+<rect x="340" y="130" width="600" height="620" rx="12" fill="#ffffff" stroke="#e4eae1" stroke-width="1"/>
+<text x="640" y="196" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="400" fill="#1f3a33" text-anchor="middle">Séance terminée</text>
+<text x="640" y="232" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="400" fill="#33514a" text-anchor="middle">8 questions évaluées.</text>
+<rect x="380" y="264" width="520" height="38.3" rx="7" fill="#e8f2e6" stroke="none" stroke-width="1"/>
+<rect x="380" y="264" width="4" height="38.3" rx="2" fill="#2b6844" stroke="none" stroke-width="1"/>
+<text x="396" y="287.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="886">✓ Fichier de sauvegarde écrit dans ton dossier à 17:35.</text>
+<rect x="436" y="336" width="408" height="58" rx="12" fill="none" stroke="#c4532f" stroke-width="3"/>
+<rect x="440" y="340" width="400" height="50" rx="9" fill="#285247" stroke="#285247" stroke-width="1"/>
+<text x="640" y="369.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" data-r="840">Retour à l’accueil</text>
+<text x="380" y="446" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#566a60" letter-spacing="1.2">SI L’ÉCRITURE ÉCHOUE</text>
+<rect x="380" y="462" width="520" height="58.6" rx="7" fill="#fff4e3" stroke="none" stroke-width="1"/>
+<rect x="380" y="462" width="4" height="58.6" rx="2" fill="#b9792a" stroke="none" stroke-width="1"/>
+<text x="396" y="485.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#6b4518" data-r="886">Ta progression est enregistrée sur cet ordinateur, mais le fichier de</text>
+<text x="396" y="506.2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#6b4518" data-r="886">sauvegarde n’a pas pu être écrit : dossier introuvable.</text>
+<rect x="380" y="536.6" width="170" height="42" rx="9" fill="#285247" stroke="#285247" stroke-width="1"/>
+<text x="465" y="562.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" data-r="550">Réessayer</text>
+<rect x="562" y="536.6" width="210" height="42" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="667" y="562.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#1f3a33" text-anchor="middle" data-r="772">Choisir un autre dossier</text>
+<text x="640" y="720" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#566a60" text-anchor="middle">La sauvegarde est aussi écrite quand tu quittes l’application.</text>
+<circle cx="500" cy="228" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="500" y="232" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<circle cx="362" cy="282" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="362" y="286" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<circle cx="362" cy="482" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="362" y="486" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+</g>
+</svg>

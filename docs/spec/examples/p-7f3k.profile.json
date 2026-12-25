@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "code": "p-7f3k",
+  "version": 1,
+  "courses": ["3e-maths"],
+  "dedicated": true,
+  "settings": {
+    "newSkillsPerDay": 5,
+    "desiredRetention": 0.9
+  }
+}

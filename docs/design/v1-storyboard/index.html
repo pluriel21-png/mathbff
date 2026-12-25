@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math trainer v1 · storyboard proposal</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f6f5ef;color:#1f3a33;line-height:1.55}
+main{max-width:1760px;margin:0 auto;padding:24px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+a{color:#285247}
+nav a{background:#fff;border:1px solid #d5e0d3;border-radius:20px;padding:6px 12px;text-decoration:none;font-size:14px}
+h2{margin-top:44px;border-bottom:2px solid #d5e0d3;padding-bottom:6px}
+figure{margin:0 0 24px}
+img{display:block;width:100%;height:auto;border:1px solid #d5e0d3;border-radius:8px;background:#fff}
+ol.q li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Math trainer v1 · storyboard proposal</h1>
+<p>Proposal for review, not a decision: <a href="../../spec/README.md">the specification</a> remains the source of truth. Interface text is in French; design notes are in English. Lesson names, dates, counts and backup entries are illustrative. These are hypotheses that have not been tested with students.</p>
+<p>Click a screen to open it at full size. Comments can refer to the screen number (for example “09”) or the question number (“Q4”).</p>
+<nav aria-label="Flows"><a href="#flow-a">A · First launch</a><a href="#flow-b">B · Home</a><a href="#flow-c">C · Guided exercise (easy level)</a><a href="#flow-d">D · Intermediate and expert levels</a><a href="#flow-e">E · Flashcards and figures</a><a href="#flow-f">F · Session end</a><a href="#flow-g">G · Browse, lessons and progress</a><a href="#flow-h">H · Settings, updates and recovery</a><a href="#flow-i">I · Owner authoring</a><a href="#questions">Open questions</a></nav>
+<figure id="00-flow-map"><a href="screens/00-flow-map.svg"><img src="screens/00-flow-map.svg" alt="Flow map of all screens" loading="lazy"></a></figure>
+<section id="flow-a"><h2>A · First launch</h2>
+<figure id="01-profile-code"><a href="screens/01-profile-code.svg"><img src="screens/01-profile-code.svg" alt="01 · Enter the profile code" loading="lazy"></a></figure>
+<figure id="02-download"><a href="screens/02-download.svg"><img src="screens/02-download.svg" alt="02 · Download courses" loading="lazy"></a></figure>
+<figure id="03-backup-folder"><a href="screens/03-backup-folder.svg"><img src="screens/03-backup-folder.svg" alt="03 · Choose a backup folder" loading="lazy"></a></figure>
+<figure id="04-restore-offer"><a href="screens/04-restore-offer.svg"><img src="screens/04-restore-offer.svg" alt="04 · A backup already exists" loading="lazy"></a></figure>
+<figure id="05-lessons-seen"><a href="screens/05-lessons-seen.svg"><img src="screens/05-lessons-seen.svg" alt="05 · Mark lessons seen in class" loading="lazy"></a></figure>
+</section>
+<section id="flow-b"><h2>B · Home</h2>
+<figure id="06-home"><a href="screens/06-home.svg"><img src="screens/06-home.svg" alt="06 · Today" loading="lazy"></a></figure>
+<figure id="07-home-empty"><a href="screens/07-home-empty.svg"><img src="screens/07-home-empty.svg" alt="07 · Nothing due, and reminders" loading="lazy"></a></figure>
+</section>
+<section id="flow-c"><h2>C · Guided exercise (easy level)</h2>
+<figure id="08-guided-easy"><a href="screens/08-guided-easy.svg"><img src="screens/08-guided-easy.svg" alt="08 · Placing cards" loading="lazy"></a></figure>
+<figure id="09-guided-check"><a href="screens/09-guided-check.svg"><img src="screens/09-guided-check.svg" alt="09 · Check, hints and diagnostics" loading="lazy"></a></figure>
+<figure id="10-solution"><a href="screens/10-solution.svg"><img src="screens/10-solution.svg" alt="10 · Solution opened" loading="lazy"></a></figure>
+<figure id="11-rating"><a href="screens/11-rating.svg"><img src="screens/11-rating.svg" alt="11 · Stage validated: self-rating" loading="lazy"></a></figure>
+<figure id="12-independent"><a href="screens/12-independent.svg"><img src="screens/12-independent.svg" alt="12 · Independent-success question" loading="lazy"></a></figure>
+</section>
+<section id="flow-d"><h2>D · Intermediate and expert levels</h2>
+<figure id="13-guided-intermediate"><a href="screens/13-guided-intermediate.svg"><img src="screens/13-guided-intermediate.svg" alt="13 · Intermediate: a later stage alone" loading="lazy"></a></figure>
+<figure id="14-expert-question"><a href="screens/14-expert-question.svg"><img src="screens/14-expert-question.svg" alt="14 · Expert: question only" loading="lazy"></a></figure>
+<figure id="15-expert-answer"><a href="screens/15-expert-answer.svg"><img src="screens/15-expert-answer.svg" alt="15 · Expert: compare and rate" loading="lazy"></a></figure>
+<figure id="16-expert-whole"><a href="screens/16-expert-whole.svg"><img src="screens/16-expert-whole.svg" alt="16 · Whole expert exercise" loading="lazy"></a></figure>
+</section>
+<section id="flow-e"><h2>E · Flashcards and figures</h2>
+<figure id="17-flashcard-front"><a href="screens/17-flashcard-front.svg"><img src="screens/17-flashcard-front.svg" alt="17 · Flashcard: question" loading="lazy"></a></figure>
+<figure id="18-flashcard-back"><a href="screens/18-flashcard-back.svg"><img src="screens/18-flashcard-back.svg" alt="18 · Flashcard: answer and rating" loading="lazy"></a></figure>
+<figure id="19-figure"><a href="screens/19-figure.svg"><img src="screens/19-figure.svg" alt="19 · Interactive figure" loading="lazy"></a></figure>
+</section>
+<section id="flow-f"><h2>F · Session end</h2>
+<figure id="20-waiting"><a href="screens/20-waiting.svg"><img src="screens/20-waiting.svg" alt="20 · A question comes back shortly" loading="lazy"></a></figure>
+<figure id="21-session-end"><a href="screens/21-session-end.svg"><img src="screens/21-session-end.svg" alt="21 · Session ended and backed up" loading="lazy"></a></figure>
+</section>
+<section id="flow-g"><h2>G · Browse, lessons and progress</h2>
+<figure id="22-browse"><a href="screens/22-browse.svg"><img src="screens/22-browse.svg" alt="22 · Free browsing" loading="lazy"></a></figure>
+<figure id="23-progress"><a href="screens/23-progress.svg"><img src="screens/23-progress.svg" alt="23 · Progress per topic" loading="lazy"></a></figure>
+</section>
+<section id="flow-h"><h2>H · Settings, updates and recovery</h2>
+<figure id="24-settings"><a href="screens/24-settings.svg"><img src="screens/24-settings.svg" alt="24 · Settings" loading="lazy"></a></figure>
+<figure id="25-restore"><a href="screens/25-restore.svg"><img src="screens/25-restore.svg" alt="25 · Restore with confirmation" loading="lazy"></a></figure>
+<figure id="26-updates"><a href="screens/26-updates.svg"><img src="screens/26-updates.svg" alt="26 · Application and content updates" loading="lazy"></a></figure>
+<figure id="27-problems"><a href="screens/27-problems.svg"><img src="screens/27-problems.svg" alt="27 · Problems and recovery messages" loading="lazy"></a></figure>
+</section>
+<section id="flow-i"><h2>I · Owner authoring</h2>
+<figure id="28-content-preview"><a href="screens/28-content-preview.svg"><img src="screens/28-content-preview.svg" alt="28 · content:preview (browser, owner only)" loading="lazy"></a></figure>
+</section>
+<section id="questions"><h2>Open questions</h2>
+<ol class="q"><li>Product name and app identifier. The screens use a placeholder. Needed before M0.</li><li>Should learners see a skill’s level (easy, intermediate, expert)? Drawn: no level name, only the help changes.</li><li>Should the rating buttons show the resulting next review date? Drawn: no, to keep the self-rating honest.</li><li>The spec asks the independent-success question after every successful rating, but in guided modes the honest answer is “no” and only expert-level answers count. Proposal: ask only at expert level. This would change spec 04.</li><li>When only a short learning step remains: drawn as “finish, or browse meanwhile”, with a clock time and no countdown. Agreed?</li><li>Progress per topic only (as in the spec), or also expandable to skills? Drawn: topics only.</li><li>Unreadable database: may the learner restore a backup after the unreadable file is set aside, untouched? As specified, the app is stuck.</li><li>Can the profile code be changed after first launch? Not specified. Drawn: no.</li><li>Visual direction: the screens reuse the mockup’s cream, green and terracotta style, serif titles and “tu”. Keep it?</li><li>The spec’s French rating and independence texts use the masculine “seul”. Use a neutral wording such as “sans aide”? Drawn: spec text as written.</li></ol>
+</section>
+<section><h2>Proposals beyond the specification</h2>
+<ul>
+<li>Three-column player: problem and figure, work area, cards or rating.</li>
+<li>Keyboard shortcuts: Enter, Space, V, 1–4, O/N, Escape.</li>
+<li>Manual “save now” and “check for updates” in Settings.</li>
+<li>Privacy sentences on screens 01 and 03.</li>
+<li>Review counts in the backup list on screen 04.</li>
+<li>“Modify” the rating before it is saved (screen 12).</li>
+<li>A review is saved only once the independence question is answered; leaving before that records nothing.</li>
+</ul></section>
+<section><h2>To test with real students</h2>
+<ul>
+<li>Can they place and replace a card without explanation, by mouse and by keyboard?</li>
+<li>Do they understand the four ratings, and choose “À revoir” after needing the answer?</li>
+<li>Do they understand why the independence question is asked, and what “Apprise” means?</li>
+<li>Can they find how to stop, and do they know their work is kept?</li>
+<li>Is the three-column layout comfortable on their smallest laptop screen?</li>
+</ul></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1728" height="896" viewBox="0 0 1728 896" role="img" aria-labelledby="t">
+<title id="t">22 · Free browsing</title>
+<rect width="1728" height="896" fill="#ffffff"/>
+<text x="24" y="30" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#566a60" letter-spacing="1.2">G · BROWSE, LESSONS AND PROGRESS</text>
+<text x="24" y="56" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" fill="#1f3a33">22 · Free browsing</text>
+<text x="1328" y="86" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#2f46b5" letter-spacing="1.2">DESIGN NOTES</text>
+<circle cx="1340" cy="113" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="117" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="1360" y="116.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Course, then topic. Profiles with several courses</text>
+<text x="1360" y="137.2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">see several groups.</text>
+<circle cx="1340" cy="165.6" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="169.6" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="1360" y="169.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Unseen lessons and unmet prerequisites are shown</text>
+<text x="1360" y="189.8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">as information, never as locks.</text>
+<circle cx="1340" cy="218.20000000000002" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="222.20000000000002" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1360" y="222.1" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Item names stay neutral (spec 05). Browsing by</text>
+<text x="1360" y="242.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">lesson still reveals the topic, which seems</text>
+<text x="1360" y="262.7" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">acceptable for chosen practice.</text>
+<circle cx="1340" cy="291.1" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="295.1" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="1360" y="295.0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Explains the effect on scheduling before the learner</text>
+<text x="1360" y="315.3" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">opens an item.</text>
+<circle cx="1340" cy="343.70000000000005" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="347.70000000000005" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="1360" y="347.6" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Spec 04 requires an end-session action in free</text>
+<text x="1360" y="367.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">browsing too.</text>
+<text x="1328" y="403.30000000000007" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#2f46b5" letter-spacing="1.2">NEXT</text>
+<text x="1328" y="426.2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Ouvrir → the matching player screen (08–19).</text>
+<g transform="translate(24,72)">
+<rect x="0" y="0" width="1280" height="800" rx="12" fill="#f6f5ef" stroke="#b9c4b8" stroke-width="1"/>
+<path d="M0 30 v-18 a12 12 0 0 1 12 -12 h1256 a12 12 0 0 1 12 12 v18 z" fill="#e9ebe4" stroke="none" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="18" cy="15" r="6" fill="#ec6a5e" stroke="none" stroke-width="1"/>
+<circle cx="38" cy="15" r="6" fill="#f4bf4f" stroke="none" stroke-width="1"/>
+<circle cx="58" cy="15" r="6" fill="#61c554" stroke="none" stroke-width="1"/>
+<text x="640" y="19" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#566a60" text-anchor="middle">‹Nom de l’application›</text>
+<rect x="0" y="30" width="1280" height="56" rx="0" fill="#fbfbf8" stroke="none" stroke-width="1"/>
+<path d="M0 86 h1280" fill="none" stroke="#e4eae1" stroke-width="1" stroke-linejoin="round"/>
+<rect x="20" y="42" width="32" height="32" rx="9" fill="#d8e6d9" stroke="none" stroke-width="1"/>
+<text x="36" y="66" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="400" fill="#285247" text-anchor="middle">✳</text>
+<text x="124.65820000000001" y="63" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#33514a" text-anchor="middle">Aujourd’hui</text>
+<rect x="183.31640000000002" y="43" width="86.46960000000001" height="30" rx="15" fill="#285247" stroke="none" stroke-width="1"/>
+<text x="226.55120000000002" y="63" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">Explorer</text>
+<text x="333.71240000000006" y="63" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#33514a" text-anchor="middle">Leçons vues</text>
+<text x="438.79600000000005" y="63" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#33514a" text-anchor="middle">Progrès</text>
+<text x="531.5624" y="63" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#33514a" text-anchor="middle">Réglages</text>
+<rect x="929.1104" y="45" width="248.8896" height="26" rx="13" fill="#f5f9f2" stroke="#e4eae1" stroke-width="1"/>
+<text x="1053.5552" y="62" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#566a60" text-anchor="middle">Sauvegarde : fichier écrit hier à 18:12</text>
+<text x="1260" y="63" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" text-anchor="end">p-7f3k</text>
+<text x="48" y="142" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="400" fill="#1f3a33">Explorer</text>
+<rect x="48" y="166" width="300" height="600" rx="12" fill="#ffffff" stroke="#e4eae1" stroke-width="1"/>
+<text x="72" y="200" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#566a60" letter-spacing="1.2">MATHÉMATIQUES 3E</text>
+<rect x="60" y="216" width="276" height="40" rx="8" fill="#285247" stroke="none" stroke-width="1"/>
+<text x="78" y="241" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#ffffff">Théorème de Thalès</text>
+<text x="78" y="289" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33">Théorème de Pythagore</text>
+<text x="78" y="337" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33">Calcul littéral</text>
+<text x="78" y="385" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33">Équations</text>
+<text x="78" y="433" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33">Fonctions affines</text>
+<text x="78" y="481" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33">Probabilités</text>
+<rect x="60" y="706" width="276" height="42" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="198" y="731.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#1f3a33" text-anchor="middle" data-r="336">Terminer la séance</text>
+<rect x="372" y="166" width="860" height="112" rx="12" fill="#ffffff" stroke="#e4eae1" stroke-width="1"/>
+<rect x="392" y="184" width="108" height="76" rx="9" fill="#f5f9f2" stroke="none" stroke-width="1"/>
+<path d="M446,195.6 L408.2,248.4 L483.8,248.4 Z" fill="#f6e3c8" stroke="#2d514a" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M420.8,230.8 L471.2,230.8" fill="none" stroke="#2d514a" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M440.6 227.20000000000002 l4.2 3.5999999999999996 -4.2 3.5999999999999996 M446 227.20000000000002 l4.2 3.5999999999999996 -4.2 3.5999999999999996" fill="none" stroke="#a9492a" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M440.6 244.8 l4.2 3.5999999999999996 -4.2 3.5999999999999996 M446 244.8 l4.2 3.5999999999999996 -4.2 3.5999999999999996" fill="none" stroke="#a9492a" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="446" cy="195.6" r="2.6999999999999997" fill="#a9492a" stroke="none" stroke-width="1"/>
+<circle cx="408.2" cy="248.4" r="2.6999999999999997" fill="#2d514a" stroke="none" stroke-width="1"/>
+<circle cx="483.8" cy="248.4" r="2.6999999999999997" fill="#2d514a" stroke="none" stroke-width="1"/>
+<circle cx="420.8" cy="230.8" r="2.6999999999999997" fill="#a9492a" stroke="none" stroke-width="1"/>
+<circle cx="471.2" cy="230.8" r="2.6999999999999997" fill="#a9492a" stroke="none" stroke-width="1"/>
+<text x="520" y="200" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#566a60" letter-spacing="1.2">EXERCICE GUIDÉ</text>
+<text x="520" y="226" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#1f3a33">Une longueur à retrouver</text>
+<rect x="520" y="238" width="77" height="25" rx="12.5" fill="#e8f2e6" stroke="none" stroke-width="1"/>
+<text x="558.5" y="254" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#1f3a33" text-anchor="middle">Leçon vue</text>
+<rect x="1072" y="202" width="136" height="42" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="1140" y="227.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#1f3a33" text-anchor="middle" data-r="1208">Ouvrir</text>
+<rect x="372" y="292" width="860" height="112" rx="12" fill="#ffffff" stroke="#e4eae1" stroke-width="1"/>
+<rect x="392" y="310" width="108" height="76" rx="9" fill="#f5f9f2" stroke="none" stroke-width="1"/>
+<path d="M446,321.6 L408.2,374.4 L483.8,374.4 Z" fill="#f6e3c8" stroke="#2d514a" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M420.8,356.8 L471.2,356.8" fill="none" stroke="#2d514a" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M440.6 353.2 l4.2 3.5999999999999996 -4.2 3.5999999999999996 M446 353.2 l4.2 3.5999999999999996 -4.2 3.5999999999999996" fill="none" stroke="#a9492a" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M440.6 370.79999999999995 l4.2 3.5999999999999996 -4.2 3.5999999999999996 M446 370.79999999999995 l4.2 3.5999999999999996 -4.2 3.5999999999999996" fill="none" stroke="#a9492a" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="446" cy="321.6" r="2.6999999999999997" fill="#a9492a" stroke="none" stroke-width="1"/>
+<circle cx="408.2" cy="374.4" r="2.6999999999999997" fill="#2d514a" stroke="none" stroke-width="1"/>
+<circle cx="483.8" cy="374.4" r="2.6999999999999997" fill="#2d514a" stroke="none" stroke-width="1"/>
+<circle cx="420.8" cy="356.8" r="2.6999999999999997" fill="#a9492a" stroke="none" stroke-width="1"/>
+<circle cx="471.2" cy="356.8" r="2.6999999999999997" fill="#a9492a" stroke="none" stroke-width="1"/>
+<text x="520" y="326" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#566a60" letter-spacing="1.2">EXERCICE GUIDÉ</text>
+<text x="520" y="352" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#1f3a33">Choisir une méthode</text>
+<rect x="520" y="364" width="77" height="25" rx="12.5" fill="#e8f2e6" stroke="none" stroke-width="1"/>
+<text x="558.5" y="380" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#1f3a33" text-anchor="middle">Leçon vue</text>
+<rect x="1072" y="328" width="136" height="42" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="1140" y="353.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#1f3a33" text-anchor="middle" data-r="1208">Ouvrir</text>
+<rect x="372" y="418" width="860" height="112" rx="12" fill="#ffffff" stroke="#e4eae1" stroke-width="1"/>
+<rect x="392" y="436" width="108" height="76" rx="9" fill="#f5f9f2" stroke="none" stroke-width="1"/>
+<path d="M446,447.6 L408.2,500.4 L483.8,500.4 Z" fill="#f6e3c8" stroke="#2d514a" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M420.8,482.8 L471.2,482.8" fill="none" stroke="#2d514a" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M440.6 479.2 l4.2 3.5999999999999996 -4.2 3.5999999999999996 M446 479.2 l4.2 3.5999999999999996 -4.2 3.5999999999999996" fill="none" stroke="#a9492a" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M440.6 496.79999999999995 l4.2 3.5999999999999996 -4.2 3.5999999999999996 M446 496.79999999999995 l4.2 3.5999999999999996 -4.2 3.5999999999999996" fill="none" stroke="#a9492a" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="446" cy="447.6" r="2.6999999999999997" fill="#a9492a" stroke="none" stroke-width="1"/>
+<circle cx="408.2" cy="500.4" r="2.6999999999999997" fill="#2d514a" stroke="none" stroke-width="1"/>
+<circle cx="483.8" cy="500.4" r="2.6999999999999997" fill="#2d514a" stroke="none" stroke-width="1"/>
+<circle cx="420.8" cy="482.8" r="2.6999999999999997" fill="#a9492a" stroke="none" stroke-width="1"/>
+<circle cx="471.2" cy="482.8" r="2.6999999999999997" fill="#a9492a" stroke="none" stroke-width="1"/>
+<text x="520" y="452" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#566a60" letter-spacing="1.2">FIGURE</text>
+<text x="520" y="478" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#1f3a33">Rendre (DE) parallèle à (BC)</text>
+<rect x="520" y="490" width="77" height="25" rx="12.5" fill="#e8f2e6" stroke="none" stroke-width="1"/>
+<text x="558.5" y="506" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#1f3a33" text-anchor="middle">Leçon vue</text>
+<text x="609" y="506" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#6b4518" data-r="1029">Une compétence à réussir avant : elle reste accessible</text>
+<rect x="1072" y="454" width="136" height="42" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="1140" y="479.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#1f3a33" text-anchor="middle" data-r="1208">Ouvrir</text>
+<rect x="372" y="544" width="860" height="112" rx="12" fill="#ffffff" stroke="#e4eae1" stroke-width="1"/>
+<rect x="392" y="562" width="108" height="76" rx="9" fill="#f5f9f2" stroke="none" stroke-width="1"/>
+<text x="446" y="610" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="400" fill="#285247" text-anchor="middle">?</text>
+<text x="520" y="578" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#566a60" letter-spacing="1.2">CARTE</text>
+<text x="520" y="604" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#1f3a33">Réciproque du théorème de Thalès</text>
+<rect x="520" y="616" width="77" height="25" rx="12.5" fill="#e8f2e6" stroke="none" stroke-width="1"/>
+<text x="558.5" y="632" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#1f3a33" text-anchor="middle">Leçon vue</text>
+<rect x="1072" y="580" width="136" height="42" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="1140" y="605.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#1f3a33" text-anchor="middle" data-r="1208">Ouvrir</text>
+<rect x="372" y="680" width="860" height="36.849999999999994" rx="7" fill="#f5f9f2" stroke="none" stroke-width="1"/>
+<rect x="372" y="680" width="4" height="36.849999999999994" rx="2" fill="#8aa891" stroke="none" stroke-width="1"/>
+<text x="388" y="702.8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#33514a" data-r="1218">Explorer compte : ta note est enregistrée comme une révision. Une compétence découverte ici compte dans les nouvelles du jour.</text>
+<circle cx="60" cy="186" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="60" y="190" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<circle cx="372" cy="444" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="372" y="448" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<circle cx="1056" cy="222" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="1056" y="226" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<circle cx="356" cy="704" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="356" y="708" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<circle cx="344" cy="726" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="344" y="730" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+</g>
+</svg>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>La carte des pistes — Les Plans Possibles</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="carte-des-pistes.css">
+  <script src="carte-des-pistes.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="Retour à la première maquette">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span>les plans <strong>possibles</strong><small>l’atelier des idées qui prennent forme</small></span>
+    </a>
+    <div class="top-right"><span class="prototype-tag">MAQUETTE 02 · CARTE MENTALE</span><a class="compare-link" href="index.html">Voir la première maquette ↗</a></div>
+  </header>
+
+  <main id="contenu" class="map-main">
+    <section class="intro">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> MISSION 01 · UNE PISTE À LA FOIS</div>
+        <h1>La carte <em>des pistes.</em></h1>
+        <p>Et si tu construisais ton chemin avant de calculer ? Choisis des idées, relie-les et explore à ton rythme.</p>
+        <div class="intro-tags"><span>✦ Pas de chemin unique</span><span>◷ Sans chronomètre</span><span>✳ Tu peux changer d’avis</span></div>
+      </div>
+      <div class="intro-stamp" aria-hidden="true"><span>TON ENQUÊTE</span><strong>Observer<br>Relier<br>Comprendre</strong><b>↗</b></div>
+    </section>
+
+    <section class="challenge" aria-labelledby="defi-title">
+      <div class="challenge-copy">
+        <div class="section-label"><span class="label-number">01</span> LE DÉFI</div>
+        <h2 id="defi-title">Une longueur à retrouver</h2>
+        <p>Dans le triangle ABC, D est sur [AB] et E sur [AC]. Les droites (DE) et (BC) sont parallèles.</p>
+        <div class="known"><span>AD = 4 cm</span><span>DB = 2 cm</span><span>AE = 6 cm</span></div>
+        <p class="challenge-question">Ta mission <span>→</span> trouver la longueur <strong>EC</strong>.</p>
+      </div>
+      <div class="challenge-figure">
+        <svg viewBox="0 0 390 260" role="img" aria-labelledby="figure-title figure-desc">
+          <title id="figure-title">Le triangle ABC et les droites parallèles</title>
+          <desc id="figure-desc">D est sur le segment AB et E sur le segment AC. DE est parallèle à BC. AD mesure 4 centimètres, DB 2 centimètres et AE 6 centimètres. EC est inconnu.</desc>
+          <path d="M195 27 L55 220 L335 220 Z" fill="#f3d9b7" fill-opacity=".6" stroke="#2d514a" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M102 156 L288 156" stroke="#2d514a" stroke-width="3"/>
+          <path d="M156 150 l7 6 -7 6 M165 150 l7 6 -7 6 M156 214 l7 6 -7 6 M165 214 l7 6 -7 6" fill="none" stroke="#e5795b" stroke-width="2"/>
+          <g fill="#e5795b"><circle cx="195" cy="27" r="5"/><circle cx="102" cy="156" r="5"/><circle cx="288" cy="156" r="5"/></g>
+          <g fill="#2d514a"><circle cx="55" cy="220" r="5"/><circle cx="335" cy="220" r="5"/></g>
+          <g fill="#294c46" font-family="sans-serif" font-weight="700" font-size="16"><text x="190" y="18">A</text><text x="82" y="155">D</text><text x="298" y="155">E</text><text x="38" y="229">B</text><text x="343" y="229">C</text></g>
+          <g fill="#526c64" font-family="sans-serif" font-size="13"><text x="112" y="86">4 cm</text><text x="60" y="193">2 cm</text><text x="230" y="87">6 cm</text><text x="298" y="191">?</text></g>
+        </svg>
+        <p>Figure non nécessairement à l’échelle.</p>
+      </div>
+    </section>
+
+    <section class="workspace" aria-labelledby="atelier-title">
+      <div class="workspace-heading"><div><div class="section-label"><span class="label-number">02</span> L’ATELIER DES IDÉES</div><h2 id="atelier-title">Construis ton chemin</h2><p>Ajoute les cartes qui t’intéressent. De nouvelles idées apparaîtront au fil de ton exploration.</p></div><details class="how"><summary>Comment jouer ? <span aria-hidden="true">↗</span></summary><div><p>Clique sur une carte ou glisse-la sur le plateau. Pour la déplacer, utilise « Déplacer ». Pour créer un lien, utilise « Relier cette carte », puis choisis une carte d’arrivée, ou glisse jusqu’à cette carte.</p><p>Une flèche va de la carte de départ vers l’idée suivante que tu choisis. Elle montre l’ordre de tes idées, mais ne prouve pas que le lien est juste.</p><p>Par exemple : « Un côté mesure 5 cm » → « Chercher le périmètre ». Cette flèche ne prouve pas comment calculer le périmètre.</p></div></details></div>
+      <div class="workspace-grid">
+        <section class="palette-panel" aria-labelledby="cartes-title">
+          <div class="panel-title"><div><span class="mini-label">TA BOÎTE À IDÉES</span><h3 id="cartes-title">Les cartes à explorer</h3></div><span class="mini-icon" aria-hidden="true">✳</span></div>
+          <p>Choisis des cartes : d’autres apparaîtront au fur et à mesure. Certaines pistes peuvent ne pas être utiles.</p>
+          <p id="palette-message" class="form-message" role="status" aria-live="polite"></p>
+          <div id="palette" class="palette"></div>
+          <p id="palette-empty" hidden>Toutes les cartes disponibles sont déjà posées. Tu peux les organiser ou faire le point.</p>
+        </section>
+
+        <section class="board-panel" aria-labelledby="carte-title">
+          <div class="board-top"><div><span class="mini-label">TON ESPACE DE RÉFLEXION</span><h3 id="carte-title" tabindex="-1">Ma carte de pistes <span aria-hidden="true">✳</span></h3></div><span id="card-count" class="count-pill">0 carte</span></div>
+          <p>Glisse les cartes pour les organiser. Pour les relier, utilise « Relier cette carte ».</p>
+          <p id="interaction-message" class="interaction-message" role="status" aria-live="polite"></p>
+          <button type="button" class="small-button" id="cancel-selection" hidden>Annuler la liaison</button>
+          <div class="board-viewport" id="board-viewport"><div id="board" class="board"></div></div>
+          <div id="move-controls" class="move-controls" hidden>
+            <p id="move-title"></p>
+            <div class="direction-buttons" aria-label="Déplacer la carte">
+              <button type="button" class="small-button" data-direction="up">↑ Haut</button><button type="button" class="small-button" data-direction="left">← Gauche</button><button type="button" class="small-button" data-direction="right">→ Droite</button><button type="button" class="small-button" data-direction="down">↓ Bas</button>
+              <button type="button" class="small-button" id="move-done">Terminer</button>
+            </div>
+          </div>
+          <div class="links-block">
+            <div class="subheading"><div><span class="mini-label">FAIS DES LIENS</span><h4>Comment tes idées se relient-elles ?</h4></div><span aria-hidden="true">↗</span></div>
+            <p>Une flèche va de ton idée de départ vers l’idée suivante. Elle ne prouve pas que le lien est juste.</p>
+            <details class="link-alternative"><summary>Relier avec le formulaire</summary>
+              <form id="link-form" class="link-form">
+                <label>Départ<select id="link-from"><option value="">Choisir une carte</option></select></label>
+                <label>Arrivée<select id="link-to"><option value="">Choisir une carte</option></select></label>
+                <button type="submit" class="small-button">Relier ↗</button>
+              </form>
+            </details>
+            <p id="link-message" class="form-message" role="status" aria-live="polite"></p>
+            <ul id="links-list" class="links-list" aria-label="Mes liens"></ul>
+          </div>
+          <div class="board-actions"><button type="button" class="button button-dark" id="review-button">Faire le point <span aria-hidden="true">↗</span></button><button type="button" class="button button-light" id="undo-button" disabled>↶ Annuler</button></div>
+          <p class="review-disclaimer">Ce retour repère seulement certaines cartes prédéfinies. Il ne vérifie ni les liens, ni les catégories, ni les cartes personnelles, ni le carnet. Une flèche créée ne valide pas le raisonnement.</p>
+          <div id="review" class="review" role="status" aria-live="polite" hidden></div>
+        </section>
+      </div>
+    </section>
+    <dialog id="link-error" aria-labelledby="link-error-title">
+      <h3 id="link-error-title">Lien non proposé</h3>
+      <p>Dans cette activité, je ne connais pas de lien entre ces cartes ; cela ne signifie pas qu’il n’en existe jamais.</p>
+      <button type="button" class="small-button" id="close-link-error" autofocus>Compris</button>
+    </dialog>
+
+    <section class="support-grid">
+      <div class="support-card" aria-labelledby="aides-title">
+        <div class="section-label"><span class="label-number peach">03</span> UN PETIT COUP DE POUCE ?</div>
+        <h2 id="aides-title">Des pistes, si tu veux.</h2><p>Les aides ne modifient pas ta carte. À toi de choisir quand les ouvrir.</p>
+        <details data-help="segments"><summary>Indice 1 · Les segments</summary><p>Comment obtenir la longueur entière d’un segment à partir de ses deux parties ?</p></details>
+        <details data-help="triangles"><summary>Indice 2 · Les triangles</summary><p>Quels triangles partagent le sommet A ? Que disent les données sur les alignements et les droites parallèles ?</p></details>
+        <details data-help="thales"><summary>Découvrir Thalès</summary><p>Dans le défi, les triangles ADE et ABC se correspondent : A avec A, D avec B, et E avec C. Les positions des points et les droites parallèles sont données dans l’énoncé. Thalès relie leurs côtés correspondants : AD / AB = AE / AC.</p></details>
+        <details data-help="example"><summary>Un exemple guidé sur une autre figure</summary><p>Dans le triangle PQR, S est sur [PQ], T sur [PR] et (ST) est parallèle à (QR). PS = 3 cm, SQ = 3 cm et PT = 4 cm. On cherche TR.</p><label for="example-answer">Combien vaut PQ, en cm ?</label><div class="inline-field example-field"><input id="example-answer" inputmode="decimal" placeholder="Ta réponse"><button type="button" class="small-button" id="example-check">Essayer</button></div><p id="example-feedback" class="form-message" role="status"></p><details><summary>Voir la proportion de l’exemple</summary><p>PQ = PS + SQ = 6 cm. Avec Thalès : PS / PQ = PT / PR, donc 3 / 6 = 4 / PR.</p><details><summary>Comment calculer PR ?</summary><p>On multiplie en croix : 3 × PR = 6 × 4 = 24.</p><details><summary>Voir la suite</summary><p>On divise les deux membres par 3 : PR = 24 ÷ 3 = 8 cm. Comme PR = PT + TR, TR = 8 − 4 = 4 cm.</p></details></details></details></details>
+        <details><summary>Aide pour calculer AC dans le défi</summary><p>Dans une proportion, on peut multiplier en croix.</p><details><summary>Quelle opération choisir ?</summary><p>Dans 4 / 6 = 6 / AC, quels nombres multiplies-tu en croix ?</p><details><summary>Voir le produit en croix</summary><p>4 × AC = 6 × 6 = 36. Comment obtenir AC seul ?</p><details><summary>Voir le calcul de AC</summary><p>On divise les deux membres par 4 : AC = 36 ÷ 4 = 9 cm.</p></details></details></details></details>
+      </div>
+      <div class="support-card notebook" aria-labelledby="carnet-title">
+        <div class="section-label"><span class="label-number">✎</span> TON ESPACE</div>
+        <h2 id="carnet-title">Le carnet de bord</h2><p>Une question, un calcul, une idée en cours ? Note-la ici.</p>
+        <label for="notes">Mes notes <span>· non corrigées automatiquement</span></label>
+        <textarea id="notes" maxlength="5000" rows="8" placeholder="Je me demande si…"></textarea>
+        <small>Évite d’écrire des informations personnelles : les notes restent dans ce navigateur et figurent dans les exports.</small>
+      </div>
+    </section>
+
+    <section class="calculation" aria-labelledby="calcul-title">
+      <div><div class="section-label"><span class="label-number">04</span> QUAND TU ES PRÊT·E</div><h2 id="calcul-title">Une idée pour EC ?</h2><p>Ta carte reste disponible au-dessus. Tu peux essayer sans attendre de validation.</p></div>
+      <form id="answer-form"><label for="answer">EC =</label><input id="answer" type="text" inputmode="decimal" maxlength="40" placeholder="?" autocomplete="off"><span>cm</span><button class="button button-dark" type="submit">Vérifier <span aria-hidden="true">→</span></button></form>
+      <p id="answer-feedback" class="answer-feedback" role="status" aria-live="polite"></p>
+      <p class="comparison-note">Tu peux noter ta réponse et ton explication dans le carnet, puis les comparer à la solution, seule ou avec un adulte.</p>
+      <details class="solution-warning" id="solution-details"><summary>Voir une solution complète</summary><p>La suite dévoile le résultat et un chemin possible. D’autres chemins peuvent aussi être corrects.</p><button type="button" class="small-button" id="show-solution">Oui, voir la solution</button><div id="solution" hidden><ol><li>AB = AD + DB = 4 + 2 = 6 cm.</li><li>Avec les alignements et le parallélisme donnés, Thalès donne AD / AB = AE / AC.</li><li>4 / 6 = 6 / AC. En multipliant en croix : 4 × AC = 6 × 6 = 36, donc AC = 36 ÷ 4 = 9 cm.</li><li>EC = AC − AE = 9 − 6 = 3 cm.</li></ol><p>Compare les données, les conditions, les rapports, les calculs, la conclusion et l’unité. Tu peux ensuite corriger tes cartes ou ton carnet. Une piste différente n’est pas forcément fausse.</p></div></details>
+    </section>
+
+    <section class="save-panel" aria-labelledby="sauvegarde-title">
+      <div><h2 id="sauvegarde-title">Faire une pause ?</h2><p id="save-status" role="status" aria-live="polite">La progression est conservée dans ce navigateur si la sauvegarde est disponible.</p><small>Effacer les données du navigateur peut supprimer ta partie. Un export contient tes notes.</small></div>
+      <div class="save-actions"><button type="button" class="small-button" id="export-button">Exporter ma partie</button><label class="small-button file-button">Importer une partie<input type="file" id="import-file" accept=".json,application/json"></label><button type="button" class="text-button" id="reset-button">Recommencer</button></div>
+    </section>
+  </main>
+  <footer class="footer"><span>LES PLANS POSSIBLES <span aria-hidden="true">✳</span> UN PAS APRÈS L’AUTRE</span><span>MAQUETTE 02 · UNE PISTE À LA FOIS</span></footer>
+</body>
+</html>

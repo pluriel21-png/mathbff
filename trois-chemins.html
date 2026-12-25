@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>Trois chemins — Les Plans Possibles</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="trois-chemins.css">
+  <script src="trois-chemins.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#jeu">Aller au jeu</a>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✳</span><span>les plans <strong>possibles</strong><small>l’atelier des idées qui prennent forme</small></span></a>
+    <div class="top-right"><span class="prototype-tag">MAQUETTE 04 · TROIS NIVEAUX</span><a class="compare-link" href="chemin-guide.html">Voir la maquette 03 ↗</a></div>
+  </header>
+  <main class="guide-main">
+    <section class="guide-intro">
+      <div><p class="eyebrow">✦ MISSION 01 · À TON RYTHME</p><h1>Trois chemins, <em>une enquête.</em></h1><p>Choisis le niveau qui te convient aujourd’hui : chaque chemin t’aide à chercher la longueur manquante, sans chronomètre.</p></div>
+      <div class="intro-stamp" aria-hidden="true"><span>TON ENQUÊTE</span><strong>Observer<br>Relier<br>Comprendre</strong><b>↗</b></div>
+    </section>
+    <section class="challenge">
+      <div class="challenge-copy"><p class="section-label">01 · LE DÉFI</p><h2>Une longueur à retrouver</h2><p>Dans le triangle ABC, D appartient au segment [AB] et E appartient au segment [AC]. Les droites (DE) et (BC) sont parallèles.</p><div class="known"><span>AD = 4 cm</span><span>DB = 2 cm</span><span>AE = 6 cm</span></div><p>Ta mission → trouver la longueur <strong>EC</strong>.</p></div>
+      <div class="challenge-figure">
+        <svg viewBox="0 0 390 260" role="img" aria-labelledby="figure-title figure-desc">
+          <title id="figure-title">Le triangle ABC</title><desc id="figure-desc">D est sur le segment AB, E est sur le segment AC et les droites DE et BC sont parallèles. AD mesure 4 centimètres, DB 2 centimètres et AE 6 centimètres. On cherche EC.</desc>
+          <path d="M195 27 L55 220 L335 220 Z" fill="#f3d9b7" fill-opacity=".6" stroke="#2d514a" stroke-width="3" stroke-linejoin="round"/><path d="M102 156 L288 156" stroke="#2d514a" stroke-width="3"/><path d="M156 150 l7 6 -7 6 M165 150 l7 6 -7 6 M156 214 l7 6 -7 6 M165 214 l7 6 -7 6" fill="none" stroke="#e5795b" stroke-width="2"/>
+          <g fill="#e5795b"><circle cx="195" cy="27" r="5"/><circle cx="102" cy="156" r="5"/><circle cx="288" cy="156" r="5"/></g><g fill="#2d514a"><circle cx="55" cy="220" r="5"/><circle cx="335" cy="220" r="5"/></g>
+          <g fill="#294c46" font-family="sans-serif" font-weight="700" font-size="16"><text x="190" y="18">A</text><text x="82" y="155">D</text><text x="298" y="155">E</text><text x="38" y="229">B</text><text x="343" y="229">C</text></g><g fill="#526c64" font-family="sans-serif" font-size="13"><text x="112" y="86">4 cm</text><text x="60" y="193">2 cm</text><text x="230" y="87">6 cm</text><text x="298" y="191">?</text></g>
+        </svg><p>Figure non nécessairement à l’échelle.</p>
+      </div>
+    </section>
+    <section id="jeu" class="atelier">
+      <div id="levels">
+        <p class="section-label">02 · CHOISIS TON CHEMIN</p><h2>Par où commencer ?</h2>
+        <p>Tu peux revenir ici pour retrouver chaque partie sur cet appareil.</p>
+        <div class="level-grid">
+          <article class="level-card"><span class="level-number">01</span><h3>Débutant</h3><p>Des emplacements, des flèches et quelques cartes déjà posées pour commencer.</p><button class="button button-dark" type="button" data-level="beginner">Choisir débutant →</button><small id="beginner-status"></small></article>
+          <article class="level-card"><span class="level-number">02</span><h3>Intermédiaire</h3><p>Les emplacements et les flèches te guident : à toi de trouver toutes les cartes.</p><button class="button button-dark" type="button" data-level="intermediate">Choisir intermédiaire →</button><small id="intermediate-status"></small></article>
+          <article class="level-card"><span class="level-number">03</span><h3>Expert</h3><p>Rédige ta propre démarche, puis compare-la à une solution si tu le souhaites.</p><button class="button button-dark" type="button" data-level="expert">Choisir expert →</button><small id="expert-status"></small></article>
+        </div>
+      </div>
+      <div id="activity" hidden>
+        <div class="activity-top"><div><p class="section-label">02 · TON ATELIER</p><h2 id="activity-title" tabindex="-1"></h2></div><button id="home" class="small-button" type="button">← Choisir un niveau</button></div>
+        <div id="guided" hidden>
+          <nav aria-label="Étapes de la mission"><ol id="step-nav" class="step-nav"></ol></nav>
+          <div class="step-heading"><div><span id="step-kicker" class="mini-label"></span><h3 id="step-title" tabindex="-1"></h3><p id="step-description"></p></div><span id="step-status" class="status-pill"></span></div>
+          <p class="quick-help">Choisis un emplacement, puis une carte pour la poser. Tu peux aussi glisser une carte sur un emplacement. Les flèches sont déjà tracées.</p>
+          <details class="instructions"><summary>Comment jouer ?</summary><p>Clique sur un emplacement puis sur une carte. Pour remplacer une carte, choisis son emplacement puis une autre carte. Utilise « Retirer » pour la remettre dans la banque. Au clavier ou au tactile, les boutons permettent les mêmes actions sans glisser.</p><p>Clique sur « Vérifier » quand tu veux. Tu pourras ensuite demander des indices pour les emplacements à revoir.</p></details>
+          <p id="bridge" class="bridge" hidden></p>
+          <div class="puzzle-layout">
+            <section class="board-panel"><div class="panel-title"><div><span class="mini-label">TON CHEMIN</span><h4>Les emplacements</h4></div><span aria-hidden="true">✳</span></div><p id="graph-description"></p><p id="equation" class="equation" hidden>Équation à résoudre : 4 / 6 = 6 / (6 + EC)</p><div id="slots" class="slots"></div><p id="interaction" class="interaction-message" role="status" aria-live="polite"></p><button id="cancel-selection" class="small-button" type="button" hidden>Annuler la sélection</button></section>
+            <section class="palette-panel"><div class="panel-title"><div><span class="mini-label">TA BOÎTE À IDÉES</span><h4>Les cartes à explorer</h4></div><span aria-hidden="true">✳</span></div><p>Les cartes posées restent visibles ici. Certaines pistes ne sont pas utiles.</p><div id="cards" class="palette"></div></section>
+          </div>
+          <div class="check-box guided-check"><span class="mini-label">QUAND TU VEUX</span><h4>Prête à vérifier ?</h4><p>Tu peux modifier tes cartes et réessayer. Ce chemin ne couvre pas toutes les démarches possibles.</p><button id="verify" class="button button-dark" type="button">Vérifier mes idées ↗</button> <button class="small-button" data-solution type="button">Voir une solution complète</button><div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div></div>
+          <div id="hints" class="hint-area" aria-live="polite"></div>
+          <div class="navigation"><button id="previous" class="small-button" type="button">← Étape précédente</button><button id="next" class="button button-dark" type="button">Étape suivante →</button></div>
+          <div id="guided-finish" class="ending" hidden><h3>Un chemin construit ✦</h3><p>Tu as construit cette démarche avec l’aide des cartes. Cela ne démontre pas à lui seul une maîtrise durable. Plus tard, tu peux essayer un exercice différent sans aide et justifier Thalès, l’équation et la réponse en cm.</p><button class="small-button" data-solution type="button">Voir une solution complète</button></div>
+        </div>
+        <div id="expert" class="expert-panel" hidden>
+          <h3>À toi de jouer</h3><p>Écris ta démarche, tes calculs et ta conclusion. Ta rédaction n’est pas corrigée automatiquement.</p>
+          <label for="expert-writing">Ma rédaction <span>· évite les informations personnelles</span></label>
+          <textarea id="expert-writing" rows="12" maxlength="10000" placeholder="Je commence par…"></textarea>
+          <div class="expert-actions"><button class="small-button" data-solution type="button">Afficher la solution</button><button id="finish-expert" class="button button-dark" type="button">Terminer</button><button id="fallback" class="small-button" type="button">Je n’y arrive pas</button></div>
+          <p id="expert-finish" class="expert-finish" hidden>Tu as terminé ta rédaction. Elle n’a pas été vérifiée automatiquement. Tu peux la modifier ou la comparer à la solution.</p>
+        </div>
+        <section id="solution" class="ending solution" hidden><h3>Une solution possible</h3><p>Avec D sur [AB], E sur [AC] et (DE) parallèle à (BC), le théorème de Thalès donne AD / AB = AE / AC.</p><ol><li>AB = AD + DB = 4 + 2 = 6 cm.</li><li>AC = AE + EC = 6 + EC, donc 4 / 6 = 6 / (6 + EC).</li><li>AC = 6 + EC &gt; 0 car E est sur [AC] et AE = 6 cm. En multipliant les deux membres par 6(6 + EC), on obtient 4(6 + EC) = 36.</li><li>24 + 4EC = 36, puis 4EC = 12. Donc <strong>EC = 3 cm</strong>.</li></ol><p>Cette solution ne modifie pas ton travail. Une autre démarche peut aussi être correcte.</p><button id="hide-solution" class="small-button" type="button">Fermer la solution</button></section>
+        <section class="save-panel"><div><h2>Faire une pause ?</h2><p id="save-status" role="status" aria-live="polite">La progression est conservée dans ce navigateur si la sauvegarde est disponible.</p><small>Effacer les données du navigateur peut supprimer tes parties.</small></div><button id="reset" class="text-button" type="button">Recommencer ce niveau</button></section>
+      </div>
+      <p id="global-status" class="global-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="footer"><span>LES PLANS POSSIBLES ✳ UN PAS APRÈS L’AUTRE</span><span>MAQUETTE 04 · TROIS NIVEAUX</span></footer>
+</body>
+</html>

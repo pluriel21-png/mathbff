@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1728" height="896" viewBox="0 0 1728 896" role="img" aria-labelledby="t">
+<title id="t">13 · Intermediate: a later stage alone</title>
+<rect width="1728" height="896" fill="#ffffff"/>
+<text x="24" y="30" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#566a60" letter-spacing="1.2">D · INTERMEDIATE AND EXPERT LEVELS</text>
+<text x="24" y="56" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" fill="#1f3a33">13 · Intermediate: a later stage alone</text>
+<text x="1328" y="86" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#2f46b5" letter-spacing="1.2">DESIGN NOTES</text>
+<circle cx="1340" cy="113" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="117" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="1360" y="116.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">A stage reviewed on its own shows what earlier</text>
+<text x="1360" y="137.2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">stages established (the “given” block).</text>
+<circle cx="1340" cy="165.6" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="169.6" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="1360" y="169.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Intermediate: all slots start empty. Placing,</text>
+<text x="1360" y="189.8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">checking, hints and solution work as in easy.</text>
+<circle cx="1340" cy="218.20000000000002" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="222.20000000000002" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1360" y="222.1" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Content taken from stage 2 of the reference mockup</text>
+<text x="1360" y="242.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">(trois-chemins). Its conversion to content files is</text>
+<text x="1360" y="262.7" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">milestone M1.</text>
+<text x="1328" y="298.1" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#2f46b5" letter-spacing="1.2">NEXT</text>
+<text x="1328" y="321.0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Same as easy: 09 → 11 → 12.</text>
+<g transform="translate(24,72)">
+<rect x="0" y="0" width="1280" height="800" rx="12" fill="#f6f5ef" stroke="#b9c4b8" stroke-width="1"/>
+<path d="M0 30 v-18 a12 12 0 0 1 12 -12 h1256 a12 12 0 0 1 12 12 v18 z" fill="#e9ebe4" stroke="none" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="18" cy="15" r="6" fill="#ec6a5e" stroke="none" stroke-width="1"/>
+<circle cx="38" cy="15" r="6" fill="#f4bf4f" stroke="none" stroke-width="1"/>
+<circle cx="58" cy="15" r="6" fill="#61c554" stroke="none" stroke-width="1"/>
+<text x="640" y="19" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#566a60" text-anchor="middle">‹Nom de l’application›</text>
+<rect x="0" y="30" width="1280" height="56" rx="0" fill="#fbfbf8" stroke="none" stroke-width="1"/>
+<path d="M0 86 h1280" fill="none" stroke="#e4eae1" stroke-width="1" stroke-linejoin="round"/>
+<text x="24" y="56" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#1f3a33">Séance du jour</text>
+<text x="24" y="74" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#566a60">Encore 7 questions</text>
+<rect x="1096" y="41" width="164" height="34" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="1178" y="62.55" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" text-anchor="middle" data-r="1260">Terminer la séance</text>
+<rect x="20" y="102" width="330" height="678" rx="12" fill="#ffffff" stroke="#e4eae1" stroke-width="1"/>
+<text x="40" y="140" font-family="Georgia, 'Times New Roman', serif" font-size="21" font-weight="400" fill="#1f3a33">Une longueur à retrouver</text>
+<text x="40" y="168.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#33514a" data-r="330">Dans le triangle ABC, D appartient au</text>
+<text x="40" y="189.2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#33514a" data-r="330">segment [AB] et E appartient au segment</text>
+<text x="40" y="209.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#33514a" data-r="330">[AC]. Les droites (DE) et (BC) sont</text>
+<text x="40" y="229.8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#33514a" data-r="330">parallèles.</text>
+<rect x="40" y="245.20000000000005" width="88" height="27" rx="13.5" fill="#e8f2e6" stroke="none" stroke-width="1"/>
+<text x="84" y="263.20000000000005" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" text-anchor="middle">AD = 4 cm</text>
+<rect x="136" y="245.20000000000005" width="88" height="27" rx="13.5" fill="#e8f2e6" stroke="none" stroke-width="1"/>
+<text x="180" y="263.20000000000005" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" text-anchor="middle">DB = 2 cm</text>
+<rect x="232" y="245.20000000000005" width="88" height="27" rx="13.5" fill="#e8f2e6" stroke="none" stroke-width="1"/>
+<text x="276" y="263.20000000000005" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" text-anchor="middle">AE = 6 cm</text>
+<text x="40" y="302.1" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#1f3a33" data-r="330">Objectif : trouver la longueur EC.</text>
+<rect x="34" y="330" width="302" height="250" rx="9" fill="#f5f9f2" stroke="none" stroke-width="1"/>
+<path d="M185,373.9 L69.2,536.1 L300.8,536.1 Z" fill="#f6e3c8" stroke="#2d514a" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M107.80000000000001,482.0333333333333 L262.2,482.0333333333333" fill="none" stroke="#2d514a" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M176 476.0333333333333 l7 6 -7 6 M185 476.0333333333333 l7 6 -7 6" fill="none" stroke="#a9492a" stroke-width="2" stroke-linejoin="round"/>
+<path d="M176 530.1 l7 6 -7 6 M185 530.1 l7 6 -7 6" fill="none" stroke="#a9492a" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="185" cy="373.9" r="4.5" fill="#a9492a" stroke="none" stroke-width="1"/>
+<text x="180" y="363.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#1f3a33">A</text>
+<circle cx="69.2" cy="536.1" r="4.5" fill="#2d514a" stroke="none" stroke-width="1"/>
+<text x="51.2" y="548.1" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#1f3a33">B</text>
+<circle cx="300.8" cy="536.1" r="4.5" fill="#2d514a" stroke="none" stroke-width="1"/>
+<text x="308.8" y="548.1" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#1f3a33">C</text>
+<circle cx="107.80000000000001" cy="482.0333333333333" r="4.5" fill="#a9492a" stroke="none" stroke-width="1"/>
+<text x="87.80000000000001" y="484.0333333333333" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#1f3a33">D</text>
+<circle cx="262.2" cy="482.0333333333333" r="4.5" fill="#a9492a" stroke="none" stroke-width="1"/>
+<text x="272.2" y="484.0333333333333" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#1f3a33">E</text>
+<text x="106.4" y="425.96666666666664" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#1f3a33">4 cm</text>
+<text x="48.5" y="509.06666666666666" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#1f3a33">2 cm</text>
+<text x="235.6" y="425.96666666666664" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#1f3a33">6 cm</text>
+<text x="293.5" y="509.06666666666666" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#1f3a33">?</text>
+<text x="40" y="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#566a60">Figure non nécessairement à l’échelle.</text>
+<text x="40" y="624" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#285247">Description de la figure ▸</text>
+<rect x="366" y="102" width="580" height="678" rx="12" fill="#ffffff" stroke="#e4eae1" stroke-width="1"/>
+<text x="388" y="138" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="400" fill="#1f3a33">Construire l’équation</text>
+<text x="388" y="162.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#33514a" data-r="924">Exprime les côtés entiers, puis remplace les longueurs dans la proportion.</text>
+<rect x="388" y="196" width="536" height="51.75" rx="7" fill="#e8f2e6" stroke="none" stroke-width="1"/>
+<rect x="388" y="196" width="4" height="51.75" rx="2" fill="#2b6844" stroke="none" stroke-width="1"/>
+<text x="404.0" y="226.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#1f3a33" data-r="910">Ce</text>
+<text x="424.5" y="226.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#1f3a33" data-r="910">qui</text>
+<text x="447.1" y="226.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#1f3a33" data-r="910">est</text>
+<text x="471.1" y="226.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#1f3a33" data-r="910">déjà</text>
+<text x="501.1" y="226.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#1f3a33" data-r="910">établi :</text>
+<text x="547.8" y="226.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#1f3a33" data-r="910">d’après</text>
+<text x="597.9" y="226.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#1f3a33" data-r="910">le</text>
+<text x="613.0" y="226.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#1f3a33" data-r="910">théorème</text>
+<text x="676.3" y="226.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#1f3a33" data-r="910">de</text>
+<text x="695.1" y="226.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#1f3a33" data-r="910">Thalès,</text>
+<text x="756.9" y="217.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.42" font-weight="400" fill="#1f3a33" text-anchor="middle">AD</text>
+<path d="M746.4 221.9 h20.9" fill="none" stroke="#1f3a33" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="756.9" y="234.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.42" font-weight="400" fill="#1f3a33" text-anchor="middle">AB</text>
+<text x="768.3" y="226.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#1f3a33" data-r="910"> = </text>
+<text x="795.8" y="217.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.42" font-weight="400" fill="#1f3a33" text-anchor="middle">AE</text>
+<path d="M785.4 221.9 h20.9" fill="none" stroke="#1f3a33" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="795.8" y="234.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.42" font-weight="400" fill="#1f3a33" text-anchor="middle">AC</text>
+<text x="807.3" y="226.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#1f3a33" data-r="910">.</text>
+<rect x="388" y="274" width="164" height="92" rx="10" fill="#f9fcf6" stroke="#7d9a85" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="400" y="294" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#1f3a33" data-r="540">La valeur de AE</text>
+<text x="470" y="335" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#566a60" text-anchor="middle">Emplacement vide</text>
+<rect x="574" y="274" width="164" height="92" rx="10" fill="#f9fcf6" stroke="#7d9a85" stroke-width="2"/>
+<text x="586" y="294" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#1f3a33" data-r="726">Calculer AB</text>
+<text x="726" y="294" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#2b6844" text-anchor="end">Retirer ✕</text>
+<rect x="583" y="302" width="146" height="56" rx="7" fill="#ffffff" stroke="#d5e0d3" stroke-width="1"/>
+<text x="656" y="326.0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" text-anchor="middle" data-r="718">AB = AD + DB =</text>
+<text x="656" y="342.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" text-anchor="middle" data-r="718">6 cm</text>
+<rect x="760" y="274" width="164" height="92" rx="10" fill="#f9fcf6" stroke="#7d9a85" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="772" y="294" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#1f3a33" data-r="912">Exprimer AC</text>
+<text x="842" y="335" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#566a60" text-anchor="middle">Emplacement vide</text>
+<rect x="388" y="400" width="350" height="80" rx="10" fill="#f9fcf6" stroke="#7d9a85" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="400" y="420" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#1f3a33" data-r="726">Remplacer AD, AB et AE</text>
+<text x="563" y="455" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#566a60" text-anchor="middle">Emplacement vide</text>
+<rect x="476" y="514" width="360" height="80" rx="10" fill="#f9fcf6" stroke="#7d9a85" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="488" y="534" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#1f3a33" data-r="824">Remplacer AC par son expression</text>
+<text x="656" y="569" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#566a60" text-anchor="middle">Emplacement vide</text>
+<path d="M470 366 V398" fill="none" stroke="#b9603f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M470 398 L465 389 L475 389 Z" fill="#b9603f"/>
+<path d="M656 366 V398" fill="none" stroke="#b9603f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M656 398 L651 389 L661 389 Z" fill="#b9603f"/>
+<path d="M842 366 V512" fill="none" stroke="#b9603f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M842 512 L837 503 L847 503 Z" fill="#b9603f"/>
+<path d="M563 480 V512" fill="none" stroke="#b9603f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M563 512 L558 503 L568 503 Z" fill="#b9603f"/>
+<rect x="388" y="648" width="536" height="54.25" rx="7" fill="#f5f9f2" stroke="none" stroke-width="1"/>
+<rect x="388" y="648" width="4" height="54.25" rx="2" fill="#8aa891" stroke="none" stroke-width="1"/>
+<text x="404" y="670.3" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#33514a" data-r="910">Conseil : avant de vérifier, écris ton raisonnement sur une feuille. Facultatif, non</text>
+<text x="404" y="688.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#33514a" data-r="910">contrôlé par l’application.</text>
+<rect x="388" y="718" width="170" height="44" rx="9" fill="#285247" stroke="#285247" stroke-width="1"/>
+<text x="459.0356" y="744.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" data-r="534.0712">Vérifier</text>
+<rect x="529.0712" y="730" width="19.928800000000003" height="20" rx="4" fill="none" stroke="#a9c4bb" stroke-width="1"/>
+<text x="539.0356" y="744" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">V</text>
+<rect x="570" y="718" width="190" height="44" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="665" y="744.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#1f3a33" text-anchor="middle" data-r="760">Voir la solution</text>
+<rect x="962" y="102" width="298" height="678" rx="12" fill="#ffffff" stroke="#e4eae1" stroke-width="1"/>
+<text x="980" y="136" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="400" fill="#1f3a33">Cartes</text>
+<text x="980" y="158" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#566a60" data-r="1240">Certaines cartes ne servent pas.</text>
+<rect x="980" y="172" width="262" height="58" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="992" y="205.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" data-r="1206">4(6 + EC) = 36</text>
+<text x="1232" y="207" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="400" fill="#285247" text-anchor="end">+</text>
+<rect x="980" y="238" width="262" height="58" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="992" y="271.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" data-r="1206">AE = 6 cm</text>
+<text x="1232" y="273" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="400" fill="#285247" text-anchor="end">+</text>
+<rect x="980" y="304" width="262" height="58" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="992" y="337.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" data-r="1206">AB = 8 cm</text>
+<text x="1232" y="339" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="400" fill="#285247" text-anchor="end">+</text>
+<rect x="980" y="370" width="262" height="58" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="992" y="403.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" data-r="1206">AC = AE + EC = 6 + EC</text>
+<text x="1232" y="405" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="400" fill="#285247" text-anchor="end">+</text>
+<rect x="980" y="436" width="262" height="58" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="998.9" y="461.0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.96" font-weight="700" fill="#1f3a33" text-anchor="middle">4</text>
+<path d="M993.0 465.0 h11.7" fill="none" stroke="#1f3a33" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="998.9" y="477.2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.96" font-weight="700" fill="#1f3a33" text-anchor="middle">6</text>
+<text x="1005.7" y="469.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" data-r="1206"> = </text>
+<text x="1033.8" y="461.0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.96" font-weight="700" fill="#1f3a33" text-anchor="middle">6</text>
+<path d="M1023.1 465.0 h21.2" fill="none" stroke="#1f3a33" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="1033.8" y="477.2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.96" font-weight="700" fill="#1f3a33" text-anchor="middle">AC</text>
+<text x="1232" y="471" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="400" fill="#285247" text-anchor="end">+</text>
+<rect x="980" y="502" width="262" height="58" rx="9" fill="#eef1eb" stroke="#d5ddd2" stroke-width="1"/>
+<text x="992" y="535.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#647268" data-r="1206">AB = AD + DB = 6 cm</text>
+<text x="1232" y="535" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" fill="#647268" text-anchor="end">posée</text>
+<rect x="980" y="568" width="262" height="58" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="998.9" y="593.0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.96" font-weight="700" fill="#1f3a33" text-anchor="middle">4</text>
+<path d="M993.0 597.0 h11.7" fill="none" stroke="#1f3a33" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="998.9" y="609.2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.96" font-weight="700" fill="#1f3a33" text-anchor="middle">6</text>
+<text x="1005.7" y="601.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" data-r="1206"> = </text>
+<text x="1050.1" y="593.0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.96" font-weight="700" fill="#1f3a33" text-anchor="middle">6</text>
+<path d="M1023.1 597.0 h53.9" fill="none" stroke="#1f3a33" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="1050.1" y="609.2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.96" font-weight="700" fill="#1f3a33" text-anchor="middle">(6 + EC)</text>
+<text x="1232" y="603" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="400" fill="#285247" text-anchor="end">+</text>
+<rect x="980" y="634" width="262" height="58" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="992" y="667.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1f3a33" data-r="1206">AC = AE − EC = 6 − EC</text>
+<text x="1232" y="669" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="400" fill="#285247" text-anchor="end">+</text>
+<circle cx="374" cy="216" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="374" y="220" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<circle cx="392" cy="278" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="392" y="282" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<circle cx="966" cy="136" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="966" y="140" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+</g>
+</svg>

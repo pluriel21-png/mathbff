@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>Le chemin des idées — Les Plans Possibles</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="chemin-guide.css">
+  <script src="chemin-guide.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#atelier">Aller à l’atelier</a>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✳</span><span>les plans <strong>possibles</strong><small>l’atelier des idées qui prennent forme</small></span></a>
+    <div class="top-right"><span class="prototype-tag">MAQUETTE 03 · CHEMIN GUIDÉ</span><a class="compare-link" href="carte-des-pistes.html">Voir la carte libre ↗</a></div>
+  </header>
+  <main class="guide-main">
+    <section class="guide-intro">
+      <div><p class="eyebrow">✦ MISSION 01 · TROIS PETITS PAS</p><h1>Un chemin, <em>à ta façon.</em></h1><p>Choisis les bonnes pistes, relie tes idées et avance à ton rythme. Tu peux te tromper, modifier et réessayer.</p></div>
+      <div class="intro-stamp" aria-hidden="true">TON ENQUÊTE<strong>Observer<br>Relier<br>Comprendre</strong><b>↗</b></div>
+    </section>
+    <section class="challenge">
+      <div class="challenge-copy"><p class="section-label">01 · LE DÉFI</p><h2>Une longueur à retrouver</h2><p>Dans le triangle ABC, D est sur [AB] et E sur [AC]. Les droites (DE) et (BC) sont parallèles.</p><div class="known"><span>AD = 4 cm</span><span>DB = 2 cm</span><span>AE = 6 cm</span></div><p>Ta mission → trouver la longueur <strong>EC</strong>.</p></div>
+      <div class="challenge-figure">
+        <svg viewBox="0 0 390 260" role="img" aria-labelledby="figure-title figure-desc">
+          <title id="figure-title">Le triangle ABC</title><desc id="figure-desc">D est sur AB, E est sur AC et DE est parallèle à BC. AD mesure 4 cm, DB mesure 2 cm et AE mesure 6 cm. On cherche EC.</desc>
+          <path d="M195 27 L55 220 L335 220 Z" fill="#f3d9b7" fill-opacity=".6" stroke="#2d514a" stroke-width="3" stroke-linejoin="round"/><path d="M102 156 L288 156" stroke="#2d514a" stroke-width="3"/><path d="M156 150 l7 6 -7 6 M165 150 l7 6 -7 6 M156 214 l7 6 -7 6 M165 214 l7 6 -7 6" fill="none" stroke="#e5795b" stroke-width="2"/>
+          <g fill="#e5795b"><circle cx="195" cy="27" r="5"/><circle cx="102" cy="156" r="5"/><circle cx="288" cy="156" r="5"/></g><g fill="#2d514a"><circle cx="55" cy="220" r="5"/><circle cx="335" cy="220" r="5"/></g>
+          <g fill="#294c46" font-family="sans-serif" font-weight="700" font-size="16"><text x="190" y="18">A</text><text x="82" y="155">D</text><text x="298" y="155">E</text><text x="38" y="229">B</text><text x="343" y="229">C</text></g><g fill="#526c64" font-family="sans-serif" font-size="13"><text x="112" y="86">4 cm</text><text x="60" y="193">2 cm</text><text x="230" y="87">6 cm</text><text x="298" y="191">?</text></g>
+        </svg><p>Figure non nécessairement à l’échelle.</p>
+      </div>
+    </section>
+    <section id="atelier" class="atelier">
+      <div class="workspace-heading"><div><p class="section-label">02 · TON ATELIER</p><h2>Construis ton chemin</h2><p>Une petite partie du problème à la fois.</p></div></div>
+      <nav aria-label="Étapes de la mission"><ol id="step-nav" class="step-nav"></ol></nav>
+      <div class="step-heading"><div><span id="step-kicker" class="mini-label"></span><h3 id="step-title" tabindex="-1"></h3><p id="step-description"></p></div><span id="step-status" class="status-pill"></span></div>
+      <p class="quick-help">Clique sur une carte pour la poser. Pour relier deux idées, choisis « Relier cette carte » sur la première, puis la carte d’arrivée : Préparer le matériel → Commencer l’activité.</p>
+      <details class="instructions"><summary>Comment jouer ?</summary><p>Tu peux aussi glisser une carte dans « Mes idées ». Pour relier deux cartes, choisis « Relier cette carte » sur la première, puis choisis la carte d’arrivée.</p><p>La liste « Mes liens » permet de supprimer un lien. Pour retirer une carte, choisis « Retirer » : ses liens seront supprimés après confirmation. Les boutons fonctionnent au clavier et au tactile ; tu peux aussi utiliser la poignée « Déplacer » pour réordonner les cartes.</p></details>
+      <div id="locked-notice" class="locked-notice" hidden><p>Cette étape est validée. Tu peux la consulter sans modifier ton travail.</p><button id="edit-step" class="small-button" type="button">Modifier cette étape</button></div>
+      <div class="workspace-grid">
+        <section class="palette-panel"><div class="panel-title"><div><span class="mini-label">TA BOÎTE À IDÉES</span><h4>Les cartes à explorer</h4></div><span aria-hidden="true">✳</span></div><p>Certaines pistes ne sont pas utiles. À toi de choisir !</p><div id="palette" class="palette"></div></section>
+        <section class="board-panel"><div class="panel-title"><div><span class="mini-label">TON ESPACE DE RÉFLEXION</span><h4>Mes idées <span aria-hidden="true">✳</span></h4></div><span id="card-count" class="status-pill"></span></div><p>Pose des cartes puis construis les flèches entre tes idées.</p><p id="interaction" class="interaction-message" role="status" aria-live="polite"></p><button id="cancel-link" class="small-button" type="button" hidden>Annuler la liaison</button><div id="board" class="guide-board" aria-label="Mes idées"></div>
+          <div class="links-block"><h4>Mes liens <span aria-hidden="true">↗</span></h4><p>La flèche va de ton idée de départ vers l’idée suivante. Elle ne prouve pas que le lien est juste.</p><ul id="links" class="links-list"></ul></div>
+        </section>
+      </div>
+      <div class="below-board"><section class="hint-box"><span class="mini-label">UN PETIT COUP DE POUCE ?</span><h4>Des indices, si tu veux.</h4><div id="hints"></div><button id="hint-button" class="small-button" type="button">Voir un indice</button><button id="calculation-help" class="small-button" type="button" hidden>Voir le calcul de AC</button><div id="calculation-answer" hidden><p>4 / 6 = 6 / AC<br>4 × AC = 6 × 6 = 36<br>AC = 36 / 4 = 9 cm</p><p>Ou 6 / 4 = AC / 6 : on obtient le même produit en croix.</p></div></section>
+      <section class="check-box"><span class="mini-label">QUAND TU VEUX</span><h4>Prête à vérifier ?</h4><p>Rien n’est jugé avant ton clic. Tu peux toujours modifier et réessayer.</p><button id="verify" class="button button-dark" type="button">Vérifier mes idées ↗</button><div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div></section></div>
+      <div class="navigation"><button id="previous" class="small-button" type="button">← Étape précédente</button><button id="next" class="button button-dark" type="button">Étape suivante →</button></div>
+    </section>
+    <section class="ending"><div><p class="section-label">✦ · POUR ALLER PLUS LOIN</p><h2>Comparer ton chemin</h2><p>Quand tu le souhaites, compare ta démarche à une solution, seule ou avec un adulte. Réussir ici ne signifie pas encore maîtriser durablement la méthode.</p><details><summary>Voir une solution complète</summary><p>Attention : elle dévoile tous les résultats sans remplir ni valider tes cartes.</p><button id="show-solution" class="small-button" type="button">Oui, voir la solution</button><div id="solution" hidden><ol><li>AB = AD + DB = 4 + 2 = 6 cm.</li><li>Avec les alignements et le parallélisme, Thalès donne AD / AB = AE / AC.</li><li>4 / 6 = 6 / AC, donc 4 × AC = 36 et AC = 9 cm.</li><li>AC = AE + EC, donc EC = 9 − 6 = 3 cm.</li></ol></div></details></div></section>
+    <section class="save-panel"><div><h2>Faire une pause ?</h2><p id="save-status" role="status" aria-live="polite">La progression est conservée dans ce navigateur si la sauvegarde est disponible.</p><small>Effacer les données du navigateur peut supprimer ta partie.</small></div><button id="reset" class="text-button" type="button">Recommencer</button></section>
+  </main>
+  <footer class="footer"><span>LES PLANS POSSIBLES ✳ UN PAS APRÈS L’AUTRE</span><span>MAQUETTE 03 · CHEMIN GUIDÉ</span></footer>
+</body>
+</html>

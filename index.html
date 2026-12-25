@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>Les Plans Possibles — Une aventure avec Thalès</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="topbar">
+    <a class="brand" href="#accueil" id="home-link" aria-label="Les Plans Possibles, accueil">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span>les plans <strong>possibles</strong><small>l’atelier des idées qui prennent forme</small></span>
+    </a>
+    <div class="top-right"><span class="prototype-tag">MAQUETTE INTERACTIVE</span><span class="level-pill"><span aria-hidden="true">✦</span> Niveau 3e</span></div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="home-view" class="view">
+      <div class="home-grid">
+        <div class="home-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> TON ATELIER DE MATHS</div>
+          <h1>Et si les maths<br>t’aidaient à <em>construire</em> ?</h1>
+          <p>Un plan, quelques indices, et une idée à la fois. Ici, on explore, on se trompe et on comprend à son rythme.</p>
+          <div class="home-actions">
+            <button type="button" class="button button-dark" id="start-button">Entrer dans l’atelier <span aria-hidden="true">↗</span></button>
+            <span class="time-note"><span aria-hidden="true">◷</span> Une mission courte · sans chrono</span>
+          </div>
+          <div class="home-reassurance"><span class="reassurance-icon" aria-hidden="true">✳</span><span><strong>Pas besoin de tout savoir.</strong><br>Des indices sont là quand tu en as besoin.</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-label"><span>PLAN N° 01</span><span>ATELIER DE GÉOMÉTRIE</span></div>
+          <div class="art-sun">✳</div>
+          <div class="art-note art-note-top">une idée à la fois <span>↘</span></div>
+          <svg viewBox="0 0 530 350" class="bridge-art">
+            <path d="M37 275 Q146 264 265 280 T500 273" fill="none" stroke="#83a6a2" stroke-width="2" stroke-dasharray="4 7"/>
+            <path d="M48 300 Q160 288 282 304 T494 296" fill="none" stroke="#83a6a2" stroke-width="2" stroke-dasharray="4 7"/>
+            <path d="M77 213 L250 48 L448 213 Z" fill="#edc894" fill-opacity=".52" stroke="#294d47" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M141 153 L376 153" stroke="#294d47" stroke-width="3"/>
+            <path d="M78 213 L448 213 M94 226 L430 226" stroke="#294d47" stroke-width="5" stroke-linecap="round"/>
+            <path d="M101 226 L101 249 M426 226 L426 249" stroke="#294d47" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="250" cy="48" r="6" fill="#e47759"/><circle cx="141" cy="153" r="6" fill="#e47759"/><circle cx="376" cy="153" r="6" fill="#e47759"/>
+            <circle cx="77" cy="213" r="6" fill="#294d47"/><circle cx="448" cy="213" r="6" fill="#294d47"/>
+            <g fill="#294d47" font-family="sans-serif" font-weight="700" font-size="16"><text x="246" y="34">A</text><text x="117" y="150">D</text><text x="384" y="150">E</text><text x="59" y="215">B</text><text x="456" y="215">C</text></g>
+            <path d="M364 84 l16 -14 M372 99 l23 -4 M351 75 l1 -22" stroke="#e47759" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <div class="art-note art-note-bottom">Les petits déclics<br>font les grandes idées. <span>✦</span></div>
+          <span class="art-index">01 / 01</span>
+        </div>
+      </div>
+      <div class="home-bottom"><span>AU PROGRAMME</span><strong>Observer.</strong><strong>Comprendre.</strong><strong>Construire.</strong><span class="home-bottom-right">PREMIÈRE ESCALE : THALÈS ↗</span></div>
+    </section>
+
+    <section id="mission-view" class="view" hidden>
+      <div class="mission-heading">
+        <div><button type="button" class="back-link" id="back-home">← Retour à l’accueil</button><div class="eyebrow"><span class="eyebrow-dot"></span> MISSION 01 · THÉORÈME DE THALÈS</div><h1>La passerelle <em>des possibles.</em></h1><p>Une petite mesure manque au plan. À toi de mener l’enquête !</p></div>
+        <div class="mission-progress"><div class="progress-label"><span>TA PROGRESSION</span><strong id="progress-text">1 / 3</strong></div><div class="progress-track" role="progressbar" aria-label="Progression dans la mission" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="progress-bar"><span id="progress-fill"></span></div><small>Chaque étape compte ✦</small></div>
+      </div>
+      <div class="mission-grid">
+        <section class="plan-card" aria-labelledby="plan-title">
+          <div class="card-top"><div><span class="overline">LE PLAN DE L’ATELIER</span><h2 id="plan-title">Observe la figure</h2></div><span class="plan-number">01</span></div>
+          <div class="diagram">
+            <svg viewBox="0 0 390 260" role="img" aria-labelledby="diagram-title diagram-desc">
+              <title id="diagram-title">Triangle ABC et segment DE parallèle à BC</title>
+              <desc id="diagram-desc">D est sur le segment AB et E sur le segment AC. DE est parallèle à BC. AD mesure 4 centimètres, DB 2 centimètres et AE 6 centimètres. La longueur EC est inconnue.</desc>
+              <path d="M195 27 L55 220 L335 220 Z" fill="#f3d9b7" fill-opacity=".6" stroke="#2d514a" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M102 156 L288 156" stroke="#2d514a" stroke-width="3"/>
+              <path d="M156 150 l7 6 -7 6 M165 150 l7 6 -7 6 M156 214 l7 6 -7 6 M165 214 l7 6 -7 6" fill="none" stroke="#e5795b" stroke-width="2"/>
+              <g fill="#e5795b"><circle cx="195" cy="27" r="5"/><circle cx="102" cy="156" r="5"/><circle cx="288" cy="156" r="5"/></g>
+              <g fill="#2d514a"><circle cx="55" cy="220" r="5"/><circle cx="335" cy="220" r="5"/></g>
+              <g fill="#294c46" font-family="sans-serif" font-weight="700" font-size="16"><text x="190" y="18">A</text><text x="82" y="155">D</text><text x="298" y="155">E</text><text x="38" y="229">B</text><text x="343" y="229">C</text></g>
+              <g fill="#526c64" font-family="sans-serif" font-size="13"><text x="112" y="86">4 cm</text><text x="60" y="193">2 cm</text><text x="230" y="87">6 cm</text><text x="298" y="191">?</text></g>
+            </svg>
+          </div>
+          <p class="diagram-caption"><span aria-hidden="true">ⓘ</span> Figure non nécessairement à l’échelle.</p>
+          <div class="data-box"><div class="data-title">CE QUE L’ON SAIT <span aria-hidden="true">✳</span></div><p>D est sur [AB] et E est sur [AC].<br>Les droites (DE) et (BC) sont parallèles.</p><div class="data-chips"><span>AD = 4 cm</span><span>DB = 2 cm</span><span>AE = 6 cm</span></div></div>
+          <div class="goal"><span class="goal-icon" aria-hidden="true">↗</span><div><span class="overline">TA MISSION</span><strong>Trouver la longueur EC.</strong></div></div>
+        </section>
+        <section class="work-card" aria-labelledby="step-title">
+          <div class="work-top"><span class="step-badge" id="step-badge">ÉTAPE 01 / 03</span><span class="gentle-note">On avance ensemble <span aria-hidden="true">✦</span></span></div>
+          <div id="step-content"></div>
+          <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+          <div class="work-actions">
+            <button type="button" class="button button-dark" id="check-button">Vérifier ma réponse <span aria-hidden="true">→</span></button>
+            <button type="button" class="button button-light" id="hint-button"><span aria-hidden="true">✧</span> Besoin d’un indice ?</button>
+          </div>
+          <div id="hint" class="hint" role="status" hidden></div>
+          <div class="work-footer"><span aria-hidden="true">✳</span><span>Tu peux prendre ton temps. Une erreur, c’est une piste pour apprendre.</span></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><span>LES PLANS POSSIBLES <span aria-hidden="true">✳</span> UN PAS APRÈS L’AUTRE</span><span id="save-status" role="status" aria-live="polite">La progression est sauvegardée dans ce navigateur.</span></footer>
+</body>
+</html>

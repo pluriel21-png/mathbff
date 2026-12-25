@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1728" height="896" viewBox="0 0 1728 896" role="img" aria-labelledby="t">
+<title id="t">02 · Download courses</title>
+<rect width="1728" height="896" fill="#ffffff"/>
+<text x="24" y="30" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#566a60" letter-spacing="1.2">A · FIRST LAUNCH</text>
+<text x="24" y="56" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" fill="#1f3a33">02 · Download courses</text>
+<text x="1328" y="86" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#2f46b5" letter-spacing="1.2">DESIGN NOTES</text>
+<circle cx="1340" cy="113" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="117" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="1360" y="116.9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Named steps rather than a bare spinner, so a slow</text>
+<text x="1360" y="137.2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">connection does not look like a freeze.</text>
+<circle cx="1340" cy="165.6" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="169.6" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="1360" y="169.5" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Progress is announced to assistive technology.</text>
+<text x="1360" y="189.8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">There is no time estimate and no countdown.</text>
+<circle cx="1340" cy="218.20000000000002" r="11" fill="#2f46b5" stroke="none" stroke-width="1"/>
+<text x="1340" y="222.20000000000002" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1360" y="222.1" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Install is all or nothing (spec 02): on failure, the</text>
+<text x="1360" y="242.4" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">learner retries or goes back to the code.</text>
+<text x="1328" y="277.80000000000007" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#2f46b5" letter-spacing="1.2">NEXT</text>
+<text x="1328" y="300.7" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33" data-r="1704">Success → 03 Backup folder.</text>
+<g transform="translate(24,72)">
+<rect x="0" y="0" width="1280" height="800" rx="12" fill="#f6f5ef" stroke="#b9c4b8" stroke-width="1"/>
+<path d="M0 30 v-18 a12 12 0 0 1 12 -12 h1256 a12 12 0 0 1 12 12 v18 z" fill="#e9ebe4" stroke="none" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="18" cy="15" r="6" fill="#ec6a5e" stroke="none" stroke-width="1"/>
+<circle cx="38" cy="15" r="6" fill="#f4bf4f" stroke="none" stroke-width="1"/>
+<circle cx="58" cy="15" r="6" fill="#61c554" stroke="none" stroke-width="1"/>
+<text x="640" y="19" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#566a60" text-anchor="middle">‹Nom de l’application›</text>
+<text x="640" y="80" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#566a60" text-anchor="middle">Première installation · étape 2 sur 4</text>
+<rect x="520" y="92" width="54" height="6" rx="3" fill="#285247" stroke="none" stroke-width="1"/>
+<rect x="582" y="92" width="54" height="6" rx="3" fill="#285247" stroke="none" stroke-width="1"/>
+<rect x="644" y="92" width="54" height="6" rx="3" fill="#d9e2d6" stroke="none" stroke-width="1"/>
+<rect x="706" y="92" width="54" height="6" rx="3" fill="#d9e2d6" stroke="none" stroke-width="1"/>
+<rect x="320" y="120" width="640" height="640" rx="12" fill="#ffffff" stroke="#e4eae1" stroke-width="1"/>
+<text x="640" y="176" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="400" fill="#1f3a33" text-anchor="middle">Préparation de tes cours</text>
+<rect x="400" y="224" width="480" height="50" rx="9" fill="#ffffff" stroke="#e4eae1" stroke-width="1"/>
+<circle cx="428" cy="249" r="13" fill="#e8f2e6" stroke="none" stroke-width="1"/>
+<text x="428" y="254" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#2b6844" text-anchor="middle">✓</text>
+<text x="454" y="254" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33">Profil p-7f3k trouvé</text>
+<text x="864" y="254" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#566a60" text-anchor="end">terminé</text>
+<rect x="400" y="286" width="480" height="50" rx="9" fill="#ffffff" stroke="#e4eae1" stroke-width="1"/>
+<circle cx="428" cy="311" r="13" fill="#e8f2e6" stroke="none" stroke-width="1"/>
+<text x="428" y="316" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#2b6844" text-anchor="middle">✓</text>
+<text x="454" y="316" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33">Mathématiques 3e · 48 Ko</text>
+<text x="864" y="316" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#566a60" text-anchor="end">terminé</text>
+<rect x="400" y="348" width="480" height="50" rx="9" fill="#f5f9f2" stroke="#e4eae1" stroke-width="1"/>
+<circle cx="428" cy="373" r="13" fill="#eef1eb" stroke="none" stroke-width="1"/>
+<text x="428" y="378" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#2b6844" text-anchor="middle">…</text>
+<text x="454" y="378" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#1f3a33">Contenu préparé pour toi</text>
+<text x="864" y="378" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#566a60" text-anchor="end">en cours</text>
+<rect x="400" y="410" width="480" height="50" rx="9" fill="#ffffff" stroke="#e4eae1" stroke-width="1"/>
+<circle cx="428" cy="435" r="13" fill="#eef1eb" stroke="none" stroke-width="1"/>
+<text x="428" y="440" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#2b6844" text-anchor="middle">○</text>
+<text x="454" y="440" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#1f3a33">Vérification des fichiers</text>
+<text x="864" y="440" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#566a60" text-anchor="end">à venir</text>
+<rect x="400" y="490" width="480" height="10" rx="5" fill="#e1e8dd" stroke="none" stroke-width="1"/>
+<rect x="400" y="490" width="300" height="10" rx="5" fill="#285247" stroke="none" stroke-width="1"/>
+<text x="400" y="548" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#566a60" letter-spacing="1.2">SI LE TÉLÉCHARGEMENT ÉCHOUE</text>
+<rect x="400" y="560" width="480" height="55.699999999999996" rx="7" fill="#fff4e3" stroke="none" stroke-width="1"/>
+<rect x="400" y="560" width="4" height="55.699999999999996" rx="2" fill="#b9792a" stroke="none" stroke-width="1"/>
+<text x="416" y="582.8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#6b4518" data-r="866">Le téléchargement s’est interrompu. Rien n’a été installé à moitié. Vérifie</text>
+<text x="416" y="601.7" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#6b4518" data-r="866">ta connexion, puis réessaie.</text>
+<rect x="400" y="629.7" width="150" height="40" rx="9" fill="#285247" stroke="#285247" stroke-width="1"/>
+<text x="475" y="654.6" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" data-r="550">Réessayer</text>
+<rect x="562" y="629.7" width="190" height="40" rx="9" fill="#ffffff" stroke="#8aa891" stroke-width="1"/>
+<text x="657" y="654.6" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#1f3a33" text-anchor="middle" data-r="752">Changer de code</text>
+<circle cx="382" cy="250" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="382" y="254" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<circle cx="382" cy="497" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="382" y="501" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<circle cx="382" cy="582" r="12" fill="#2f46b5" stroke="#ffffff" stroke-width="2"/>
+<text x="382" y="586" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+</g>
+</svg>
