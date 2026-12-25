@@ -48,7 +48,7 @@
 | Lessons seen in class | The learner marks course topics seen locally. A skill can belong to several lessons and is eligible for automatic introduction when any linked lesson in a profile course is marked seen; existing reviews and free browsing remain available |
 | Prerequisites | A prerequisite is satisfied by at least one successful rating (Hard, Good or Easy) |
 | CMS form | Content files + AI agent in VS Code + validator + preview screen |
-| Content version baseline | A committed catalog of published content (ID, version, content hash), updated when a pack is built from published content |
+| Content version baseline | A committed catalog of published content (ID, version, content hash), updated when a pack is built from published content. Reformatting a file without changing its meaning needs no new version |
 | Course pack | One JSON file per course: course, skills and published exercises, with a pack version number |
 | Checks and graph expressions | `+ - * /`, powers, parentheses and square root; numerical checks allow a tiny rounding error |
 | AI agent | GitHub Copilot Free in VS Code; accept its usage limits |

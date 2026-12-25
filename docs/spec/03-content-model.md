@@ -21,17 +21,21 @@ content/
 
 `content/catalog.json` is committed. Building a pack from published content records each item's ID, version and content hash there; the validator compares the working files against it. **Proposal:** the file name and location.
 
-A course pack is one JSON file holding the course, its skills, its published exercises and retired tombstones, with a pack version number. **Proposal:** the pack builder increases that number when the pack content changes. Flashcard, interactive-figure and dedicated packs are not yet specified.
+The content hash is the SHA-256 of the item's JSON normalised to sorted keys and no insignificant whitespace, so reformatting a file needs no new version (owner decision). **Proposal:** it covers the JSON as written, without schema defaults, so adding an optional field to the schema changes no hash.
+
+**Proposal:** the catalog is `{ "schemaVersion": 1, "entries": [{ "id", "version", "status", "contentHash" }] }`; a retired entry may add `replacedBy`.
+
+A course pack is one JSON file holding the course, its skills, its published exercises and retired tombstones, with a pack version number. **Proposal:** its fields are `schemaVersion`, `version`, `course`, `skills`, `exercises` and `tombstones`, and the pack builder increases `version` when the pack content changes. Flashcard, interactive-figure and dedicated packs are not yet specified.
 
 ## Numerical expressions
 
-`checks` and graph `expr` use numbers with a decimal point, `+ - * /`, `^`, parentheses and `sqrt()`. A graph expression also uses the variable `x`. A check compares two expressions with `==` and allows a tiny rounding error (**Proposal:** relative tolerance `1e-9`). Parse them; never evaluate them as code.
+`checks` and graph `expr` use numbers with a decimal point, `+ - * /`, `^`, parentheses and `sqrt()`. A graph expression also uses the variable `x`. A check compares two expressions with `==` and allows a tiny rounding error (**Proposal:** relative tolerance `1e-9`, with an absolute tolerance of `1e-12` so that comparisons with zero work). As in usual notation, `^` binds tighter than a leading minus: `-2^2` is `-4`. Multiplication is always written `*`. Parse expressions; never evaluate them as code. **Proposal:** an expression is at most 1000 characters, and one that is longer or does not give a finite number is an error.
 
 ## Common rules
 
 - Course, topic, skill, exercise, flashcard and interactive-task IDs are lowercase kebab-case, permanent and unique across those content entities. A guided stage ID is unique within its exercise; its practice-item identity is the pair `(exerciseId, stageId)`. Slot IDs are unique within a stage; card and distractor IDs share a separate namespace unique within that stage. Figure element IDs are unique within a figure. Local IDs may use the casing shown in the figure examples. References resolve in their corresponding scope.
 - Each independently versioned content entity has `schemaVersion`, `id`, `version` (bump on any change) and `status`: `draft`, `published` or `retired`. Profiles use `code` rather than `id`, have a `version` and follow their own schema. Embedded elements inherit their containing entity's version and status.
-- Only published items are playable. Keep previously published IDs as retired tombstones in the content catalog and packs so references and history remain identifiable; a retired skill may name `replacedBy`. Never reuse a retired ID.
+- Only published items are playable. Keep previously published IDs as retired tombstones in the content catalog and packs so references and history remain identifiable; a retired skill may name `replacedBy`. It names a published item other than itself: when a replacement is itself replaced, update every earlier `replacedBy` to the new item and increase those versions (owner decision). Never reuse a retired ID.
 - A material change to what a published skill tests requires an owner decision, recorded with the change, about preserving the skill and history or retiring it and introducing a different skill ID. Never silently reinterpret or transfer past ratings.
 - `RichText`: a string; inline math between `$…$`, display math between `$$…$$`, `**bold**`, `*italic*`. No HTML, no links.
 - Assets are declarative figures. Raster images are not needed in v1.

@@ -1,0 +1,457 @@
+// @vitest-environment node
+
+import { describe, expect, it } from "vitest";
+import { validateCatalogTransition, validateCoursePack } from "../src/validator.js";
+
+const coursePack = {
+  schemaVersion: 1,
+  version: 1,
+  course: {
+    schemaVersion: 1,
+    id: "course-test",
+    version: 1,
+    status: "published",
+    title: "Course",
+    topics: [{ id: "topic-test", title: "Topic" }],
+  },
+  skills: [
+    {
+      schemaVersion: 1,
+      id: "skill-test",
+      version: 1,
+      status: "published",
+      courseIds: ["course-test"],
+      topicIds: ["topic-test"],
+      title: "Skill",
+      prerequisites: [],
+    },
+  ],
+  exercises: [
+    makeExercise("exercise-test", ["2^3 == 8"]),
+    makeExercise("exercise-test-2", []),
+  ],
+  tombstones: [],
+};
+
+function makeExercise(id: string, checks: string[]) {
+  return {
+    schemaVersion: 1,
+    type: "guided-slots",
+    id,
+    version: 1,
+    status: "published",
+    statement: { title: "Title", text: "Text", known: [], goal: "Goal" },
+    stages: [
+      {
+        id: "stage",
+        skillId: "skill-test",
+        title: "Question",
+        description: "Description",
+        solution: ["Solution"],
+        slots: [
+          {
+            id: "slot",
+            label: "Answer",
+            accept: ["answer"],
+            fixed: "answer",
+            hints: ["First", "Second", "Third"],
+          },
+        ],
+        cards: [{ id: "answer", text: "Answer" }],
+        distractors: [
+          { id: "wrong-1", text: "Wrong", diagnostic: "Try again." },
+          { id: "wrong-2", text: "Wrong", diagnostic: "Try again." },
+          { id: "wrong-3", text: "Wrong", diagnostic: "Try again." },
+        ],
+      },
+    ],
+    solution: ["Solution"],
+    ...(checks.length > 0 ? { checks } : {}),
+  };
+}
+
+describe("numerical exercise checks", () => {
+  it("reports a false check with its exercise ID and expression", () => {
+    const input = {
+      ...coursePack,
+      exercises: [makeExercise("exercise-false-check", ["1 == 2"]), coursePack.exercises[1]],
+    };
+
+    const result = validateCoursePack(input);
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.join("\n")).toMatch(/exercise-false-check.*check.*1 == 2.*false/i);
+  });
+
+  it("reports an unparsable check with its exercise ID and expression", () => {
+    const input = {
+      ...coursePack,
+      exercises: [makeExercise("exercise-invalid-check", ["1 + == 2"]), coursePack.exercises[1]],
+    };
+
+    const result = validateCoursePack(input);
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.join("\n")).toMatch(/exercise-invalid-check.*check.*1 \+ == 2/i);
+  });
+
+  it("requires a tombstone version increase when its replacement changes in a previous pack", () => {
+    const previousPack = {
+      ...coursePack,
+      tombstones: [
+        {
+          schemaVersion: 1,
+          id: "retired-skill",
+          version: 2,
+          status: "retired",
+        },
+      ],
+    };
+    const currentPack = {
+      ...previousPack,
+      version: 2,
+      tombstones: [{ ...previousPack.tombstones[0], replacedBy: "skill-test" }],
+    };
+
+    const result = validateCoursePack(currentPack, undefined, previousPack);
+
+    expect(result.errors.join("\n")).toMatch(/retired-skill.*increase version/i);
+  });
+
+  it("rejects a tombstone version decrease compared with the previous pack", () => {
+    const previousPack = {
+      ...coursePack,
+      tombstones: [
+        {
+          schemaVersion: 1,
+          id: "retired-skill",
+          version: 2,
+          status: "retired",
+        },
+      ],
+    };
+    const currentPack = {
+      ...previousPack,
+      version: 2,
+      tombstones: [{ ...previousPack.tombstones[0], version: 1 }],
+    };
+
+    const result = validateCoursePack(currentPack, undefined, previousPack);
+
+    expect(result.errors.join("\n")).toMatch(/retired-skill.*version cannot decrease/i);
+  });
+
+  it("requires a tombstone when a previously published exercise is removed from a pack", () => {
+    const previousPack = {
+      ...coursePack,
+      exercises: [...coursePack.exercises, makeExercise("exercise-retired", [])],
+    };
+    const currentPack = {
+      ...previousPack,
+      version: previousPack.version + 1,
+      exercises: previousPack.exercises.filter((exercise) => exercise.id !== "exercise-retired"),
+    };
+
+    const result = validateCoursePack(currentPack, undefined, previousPack);
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.join("\n")).toMatch(/exercise-retired.*retired tombstone/i);
+  });
+
+  it("requires a tombstone when a previously published skill disappears from a pack", () => {
+    const previousPack = coursePack;
+    const currentPack = {
+      ...previousPack,
+      version: previousPack.version + 1,
+      skills: [{ ...previousPack.skills[0], id: "skill-current" }],
+      exercises: previousPack.exercises.map((exercise) => ({
+        ...exercise,
+        stages: exercise.stages.map((stage) => ({ ...stage, skillId: "skill-current" })),
+      })),
+    };
+
+    const result = validateCoursePack(currentPack, undefined, previousPack);
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.join("\n")).toMatch(/skill-test.*retired tombstone/i);
+  });
+
+  it("requires a tombstone when a previously published course disappears from a pack", () => {
+    const previousPack = coursePack;
+    const currentPack = {
+      ...previousPack,
+      version: previousPack.version + 1,
+      course: { ...previousPack.course, id: "course-current" },
+      skills: previousPack.skills.map((skill) => ({
+        ...skill,
+        courseIds: ["course-current"],
+      })),
+    };
+
+    const result = validateCoursePack(currentPack, undefined, previousPack);
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.join("\n")).toMatch(/course-test.*retired tombstone/i);
+  });
+});
+
+describe("catalog and tombstone regression checks", () => {
+  it("rejects a retired catalog ID used by a course topic", () => {
+    const catalog = {
+      schemaVersion: 1,
+      entries: [
+        {
+          id: "topic-test",
+          version: 1,
+          contentHash: "a".repeat(64),
+          status: "retired",
+        },
+      ],
+    };
+
+    const result = validateCoursePack(coursePack, catalog);
+
+    expect(result.errors.join("\n")).toMatch(/retired ID "topic-test".*cannot be reused/i);
+  });
+
+  it.each([
+    ["missing", "does-not-exist", undefined],
+    ["self-referential", "retired-item", undefined],
+    [
+      "retired catalog target",
+      "retired-target",
+      {
+        schemaVersion: 1,
+        entries: [
+          {
+            id: "retired-target",
+            version: 1,
+            contentHash: "b".repeat(64),
+            status: "retired",
+          },
+        ],
+      },
+    ],
+  ])("rejects a tombstone with a %s replacement", (_description, replacedBy, catalog) => {
+    const input = {
+      ...coursePack,
+      tombstones: [
+        {
+          schemaVersion: 1,
+          id: "retired-item",
+          version: 2,
+          status: "retired",
+          replacedBy,
+        },
+      ],
+    };
+
+    const result = validateCoursePack(input, catalog);
+
+    expect(result.errors.join("\n")).toMatch(/replacement.*must reference a published item/i);
+  });
+
+  it("accepts a replacement published in the current pack", () => {
+    const input = {
+      ...coursePack,
+      tombstones: [
+        {
+          schemaVersion: 1,
+          id: "retired-item",
+          version: 2,
+          status: "retired",
+          replacedBy: "skill-test",
+        },
+      ],
+    };
+
+    expect(validateCoursePack(input).valid).toBe(true);
+  });
+
+  it("accepts a replacement published in the baseline catalog", () => {
+    const catalog = {
+      schemaVersion: 1,
+      entries: [
+        {
+          id: "catalog-replacement",
+          version: 1,
+          contentHash: "c".repeat(64),
+          status: "published",
+        },
+      ],
+    };
+    const input = {
+      ...coursePack,
+      tombstones: [
+        {
+          schemaVersion: 1,
+          id: "retired-item",
+          version: 2,
+          status: "retired",
+          replacedBy: "catalog-replacement",
+        },
+      ],
+    };
+
+    expect(validateCoursePack(input, catalog).valid).toBe(true);
+  });
+
+  it("rejects a baseline replacement that is tombstoned in the current pack", () => {
+    const catalog = {
+      schemaVersion: 1,
+      entries: [
+        {
+          id: "b",
+          version: 1,
+          contentHash: "d".repeat(64),
+          status: "published",
+        },
+      ],
+    };
+    const input = {
+      ...coursePack,
+      tombstones: [
+        {
+          schemaVersion: 1,
+          id: "a",
+          version: 1,
+          status: "retired",
+          replacedBy: "b",
+        },
+        {
+          schemaVersion: 1,
+          id: "b",
+          version: 2,
+          status: "retired",
+        },
+      ],
+    };
+
+    const withBaseline = validateCoursePack(input, catalog);
+    const withoutBaseline = validateCoursePack(input);
+
+    expect(withBaseline.valid).toBe(false);
+    expect(withBaseline.errors.join("\n")).toMatch(
+      /tombstone "a" replacement "b".*published item.*not tombstoned/i,
+    );
+    expect(withoutBaseline.valid).toBe(false);
+  });
+
+  it("rejects a replacement chain when the baseline still calls the intermediate item published", () => {
+    const catalog = {
+      schemaVersion: 1,
+      entries: [
+        {
+          id: "b",
+          version: 1,
+          contentHash: "e".repeat(64),
+          status: "published",
+        },
+        {
+          id: "c",
+          version: 1,
+          contentHash: "f".repeat(64),
+          status: "published",
+        },
+      ],
+    };
+    const input = {
+      ...coursePack,
+      tombstones: [
+        {
+          schemaVersion: 1,
+          id: "a",
+          version: 2,
+          status: "retired",
+          replacedBy: "b",
+        },
+        {
+          schemaVersion: 1,
+          id: "b",
+          version: 2,
+          status: "retired",
+          replacedBy: "c",
+        },
+      ],
+    };
+
+    const result = validateCoursePack(input, catalog);
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.join("\n")).toMatch(
+      /tombstone "a" replacement "b".*must reference a published item.*not tombstoned/i,
+    );
+  });
+
+  it("rejects a catalog replacement chain instead of following the intermediate tombstone", () => {
+    const currentCatalog = {
+      schemaVersion: 1,
+      entries: [
+        {
+          id: "a",
+          version: 2,
+          contentHash: "a".repeat(64),
+          status: "retired",
+          replacedBy: "b",
+        },
+        {
+          id: "b",
+          version: 2,
+          contentHash: "b".repeat(64),
+          status: "retired",
+          replacedBy: "c",
+        },
+        {
+          id: "c",
+          version: 1,
+          contentHash: "c".repeat(64),
+          status: "published",
+        },
+      ],
+    };
+
+    const result = validateCatalogTransition(currentCatalog, { schemaVersion: 1, entries: [] });
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.join("\n")).toMatch(
+      /catalog item "a" replacement "b".*must reference a published item/i,
+    );
+  });
+
+  it("labels baseline catalog schema errors as catalog errors", () => {
+    const result = validateCoursePack(coursePack, {
+      schemaVersion: 1,
+      entries: [{ id: "broken", version: 0, contentHash: "bad", status: "published" }],
+    });
+
+    expect(result.errors.join("\n")).toMatch(/catalog.*entries.*version/i);
+  });
+
+  it.each([2, 3])(
+    "requires a tombstone version above the previous entity version (got %i)",
+    (tombstoneVersion) => {
+      const previous = {
+        ...coursePack,
+        version: 2,
+        exercises: [...coursePack.exercises, { ...makeExercise("exercise-retired", []), version: 3 }],
+      };
+      const current = {
+        ...previous,
+        version: 3,
+        exercises: previous.exercises.filter((exercise) => exercise.id !== "exercise-retired"),
+        tombstones: [
+          {
+            schemaVersion: 1,
+            id: "exercise-retired",
+            version: tombstoneVersion,
+            status: "retired",
+          },
+        ],
+      };
+
+      const result = validateCoursePack(current, undefined, previous);
+
+      expect(result.errors.join("\n")).toMatch(/exercise-retired.*increase version above 3/i);
+    },
+  );
+});
