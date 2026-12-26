@@ -13,6 +13,7 @@
   },
   "scripts": {
     "content:validate": "node scripts/content-validate.mjs",
+    "content:pack": "node scripts/content-pack.mjs",
     "schema:export": "node scripts/export-json-schema.mjs"
   },
   "dependencies": {

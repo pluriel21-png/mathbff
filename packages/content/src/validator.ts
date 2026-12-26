@@ -906,6 +906,16 @@ function validateCatalogEntries(catalog: ContentCatalog, label: string, errors: 
   }
 }
 
+function validateCatalogPacks(catalog: ContentCatalog, label: string, errors: string[]): void {
+  const courseIds = new Set<string>();
+  for (const pack of catalog.packs) {
+    if (courseIds.has(pack.courseId)) {
+      errors.push(`${label} catalog contains duplicate pack entries for course "${pack.courseId}".`);
+    }
+    courseIds.add(pack.courseId);
+  }
+}
+
 function validatePackAgainstCatalog(
   pack: CoursePack,
   rawPackInput: unknown,
@@ -1224,6 +1234,7 @@ export function validateCatalogTransition(
     }
   } else {
     validateCatalogEntries(currentParsed.data, "Current", errors);
+    validateCatalogPacks(currentParsed.data, "Current", errors);
   }
   if (!previousParsed.success) {
     for (const issue of previousParsed.error.issues) {
@@ -1231,6 +1242,7 @@ export function validateCatalogTransition(
     }
   } else {
     validateCatalogEntries(previousParsed.data, "Previous", errors);
+    validateCatalogPacks(previousParsed.data, "Previous", errors);
   }
   if (!currentParsed.success || !previousParsed.success) {
     return result(errors);
@@ -1272,6 +1284,30 @@ export function validateCatalogTransition(
           `Changed catalog item "${previous.id}" must increase version above ${previous.version}.`,
         );
       }
+    }
+  }
+
+  const currentPacks = new Map(currentParsed.data.packs.map((pack) => [pack.courseId, pack]));
+  for (const previous of previousParsed.data.packs) {
+    const current = currentPacks.get(previous.courseId);
+    if (!current) {
+      errors.push(
+        `Previously cataloged pack for course "${previous.courseId}" is missing; keep its last version entry.`,
+      );
+      continue;
+    }
+    if (current.version < previous.version) {
+      errors.push(
+        `Course pack "${previous.courseId}" version cannot decrease below ${previous.version}.`,
+      );
+    } else if (current.contentHash === previous.contentHash && current.version !== previous.version) {
+      errors.push(
+        `Course pack "${previous.courseId}" version may increase only when pack content changes.`,
+      );
+    } else if (current.contentHash !== previous.contentHash && current.version <= previous.version) {
+      errors.push(
+        `Changed course pack "${previous.courseId}" must increase version above ${previous.version}.`,
+      );
     }
   }
   return result(errors);

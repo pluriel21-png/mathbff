@@ -36,7 +36,7 @@ The local CMS spike in [07](07-implementation-plan.md) tests a small representat
 ## Tooling to build
 
 - `npm run content:new -- --type guided-slots --course 3e-maths`: skeleton file.
-- `npm run content:validate`, `content:preview`, `content:pack`.
+- `npm run content:validate`, `content:preview`, `content:pack`. **Proposal:** each takes the content folder as an argument (default `content/`); `content:pack` writes to `dist/packs/` or to `--out <folder>`, and updates the catalog of the content folder.
 - `npm run content:report`: skills with too few variants, items per course, drafts.
 - `.github/agents/content-author.agent.md` and `.github/instructions/content.instructions.md` carrying the rules above.
 

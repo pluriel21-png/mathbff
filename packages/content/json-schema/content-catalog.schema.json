@@ -74,11 +74,39 @@
           }
         ]
       }
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "contentHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "courseId",
+          "version",
+          "contentHash"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
     "schemaVersion",
-    "entries"
+    "entries",
+    "packs"
   ],
   "additionalProperties": false
 }

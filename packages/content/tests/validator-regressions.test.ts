@@ -208,6 +208,7 @@ describe("catalog and tombstone regression checks", () => {
   it("rejects a retired catalog ID used by a course topic", () => {
     const catalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "topic-test",
@@ -231,6 +232,7 @@ describe("catalog and tombstone regression checks", () => {
       "retired-target",
       {
         schemaVersion: 1,
+        packs: [],
         entries: [
           {
             id: "retired-target",
@@ -339,6 +341,7 @@ describe("catalog and tombstone regression checks", () => {
   it("accepts a replacement only when its published skill is present in external content", () => {
     const catalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "catalog-replacement",
@@ -393,6 +396,7 @@ describe("catalog and tombstone regression checks", () => {
   it("accepts a replacement whose published status is known from the baseline catalog", () => {
     const catalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "catalog-only-replacement",
@@ -496,6 +500,7 @@ describe("catalog and tombstone regression checks", () => {
   it("rejects a baseline replacement that is tombstoned in the current pack", () => {
     const catalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "b",
@@ -537,6 +542,7 @@ describe("catalog and tombstone regression checks", () => {
   it("rejects a replacement chain when the baseline still calls the intermediate item published", () => {
     const catalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "b",
@@ -583,6 +589,7 @@ describe("catalog and tombstone regression checks", () => {
   it("rejects a catalog replacement chain instead of following the intermediate tombstone", () => {
     const currentCatalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "a",
@@ -607,7 +614,7 @@ describe("catalog and tombstone regression checks", () => {
       ],
     };
 
-    const result = validateCatalogTransition(currentCatalog, { schemaVersion: 1, entries: [] });
+    const result = validateCatalogTransition(currentCatalog, { schemaVersion: 1, packs: [], entries: [] });
 
     expect(result.valid).toBe(false);
     expect(result.errors.join("\n")).toMatch(
@@ -618,6 +625,7 @@ describe("catalog and tombstone regression checks", () => {
   it("labels baseline catalog schema errors as catalog errors", () => {
     const result = validateCoursePack(coursePack, {
       schemaVersion: 1,
+      packs: [],
       entries: [{ id: "broken", version: 0, contentHash: "bad", status: "published" }],
     });
 

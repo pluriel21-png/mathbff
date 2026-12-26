@@ -505,9 +505,16 @@ export const CatalogEntrySchema = z.discriminatedUnion("status", [
   }),
 ]);
 
+export const CatalogPackSchema = z.strictObject({
+  courseId: EntityIdSchema,
+  version: z.number().int().min(1, "Pack version must be a positive integer."),
+  contentHash: z.string().regex(/^[a-f0-9]{64}$/, "Pack content hash must be a lowercase SHA-256 hex digest."),
+});
+
 export const CatalogSchema = z.strictObject({
   schemaVersion: z.literal(1),
   entries: z.array(CatalogEntrySchema),
+  packs: z.array(CatalogPackSchema),
 });
 
 export const TombstoneSchema = z.strictObject({
@@ -536,4 +543,5 @@ export type Figure = z.infer<typeof FigureSchema>;
 export type FigureElement = z.infer<typeof FigureElementSchema>;
 export type GuidedSlotsExercise = z.infer<typeof GuidedSlotsExerciseSchema>;
 export type ContentCatalog = z.infer<typeof CatalogSchema>;
+export type CatalogPack = z.infer<typeof CatalogPackSchema>;
 export type CoursePack = z.infer<typeof CoursePackSchema>;

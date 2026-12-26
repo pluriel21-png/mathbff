@@ -25,7 +25,7 @@ content/
 
 The content hash is the SHA-256 of the item's JSON normalised to sorted keys and no insignificant whitespace, so reformatting a file needs no new version (owner decision). **Proposal:** it covers the JSON as written, without schema defaults, so adding an optional field to the schema changes no hash.
 
-**Proposal:** the catalog is `{ "schemaVersion": 1, "entries": [{ "id", "version", "status", "contentHash" }] }`; a retired entry may add `replacedBy`.
+**Proposal:** the catalog is `{ "schemaVersion": 1, "entries": [{ "id", "version", "status", "contentHash" }], "packs": [{ "courseId", "version", "contentHash" }] }`; a retired entry may add `replacedBy`, and `packs` keeps the last pack built for each course so that pack versions never restart. A pack file is named `course-<courseId>-<version>.json` and is never overwritten with different content.
 
 A course pack is one JSON file holding the course, its skills, its published exercises and retired tombstones, with a pack version number. **Proposal:** its fields are `schemaVersion`, `version`, `course`, `skills`, `exercises` and `tombstones`, and the pack builder increases `version` when the pack content changes. A pack need not be self-contained: prerequisites, the two-practice-item rule and `replacedBy` targets are checked across all content (owner decision). Flashcard, interactive-figure and dedicated packs are not yet specified.
 

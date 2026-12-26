@@ -1,5 +1,6 @@
 export {
   CatalogEntrySchema,
+  CatalogPackSchema,
   CatalogSchema,
   ContentStatusSchema,
   CoursesSchema,
@@ -23,6 +24,7 @@ export {
 export type {
   ContentCatalog,
   ContentStatus,
+  CatalogPack,
   Course,
   CoursePack,
   Courses,

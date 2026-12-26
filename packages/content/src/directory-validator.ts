@@ -437,7 +437,18 @@ function readContentHistory(
       }
 
       if (kind === "catalog") {
-        const parsedCatalog = readableJson ? CatalogSchema.safeParse(input) : undefined;
+        const historicalCatalog =
+          readableJson &&
+          input !== null &&
+          typeof input === "object" &&
+          "schemaVersion" in input &&
+          "entries" in input &&
+          !("packs" in input)
+            ? { ...input, packs: [] }
+            : input;
+        const parsedCatalog = readableJson
+          ? CatalogSchema.safeParse(historicalCatalog)
+          : undefined;
         if (parsedCatalog?.success) {
           history.catalogs.push({ blobId, catalog: parsedCatalog.data });
         } else {
@@ -596,6 +607,78 @@ function validateCatalogHistory(
       );
     }
   }
+
+  const historicalPacks = new Map<string, ContentCatalog["packs"]>();
+  for (const snapshot of history) {
+    for (const pack of snapshot.catalog.packs) {
+      const versions = historicalPacks.get(pack.courseId) ?? [];
+      versions.push(pack);
+      historicalPacks.set(pack.courseId, versions);
+    }
+  }
+  const currentPacks = new Map(currentCatalog.packs.map((pack) => [pack.courseId, pack]));
+  for (const [courseId, previousPacks] of historicalPacks) {
+    const current = currentPacks.get(courseId);
+    if (!current) {
+      addIssue(
+        errors,
+        diagnostics,
+        {
+          entityId: courseId,
+          field: "packs",
+          message: "a committed course pack catalog entry is missing.",
+          fix: "restore its last courseId, version and contentHash entry.",
+        },
+        "catalog.json",
+      );
+      continue;
+    }
+    const highestVersion = Math.max(...previousPacks.map((pack) => pack.version));
+    const latestVersions = previousPacks.filter((pack) => pack.version === highestVersion);
+    if (current.version < highestVersion) {
+      addIssue(
+        errors,
+        diagnostics,
+        {
+          entityId: courseId,
+          field: "packs.version",
+          message: `course pack version cannot decrease below committed version ${highestVersion}.`,
+          fix: "restore the committed pack version or build from a newer content state.",
+        },
+        "catalog.json",
+      );
+    } else if (
+      current.version === highestVersion &&
+      !latestVersions.some((pack) => pack.contentHash === current.contentHash)
+    ) {
+      addIssue(
+        errors,
+        diagnostics,
+        {
+          entityId: courseId,
+          field: "packs.contentHash",
+          message: `changed course pack must increase version above committed version ${highestVersion}.`,
+          fix: `increase the pack version to ${highestVersion + 1} or restore its committed content hash.`,
+        },
+        "catalog.json",
+      );
+    } else if (
+      current.version > highestVersion &&
+      latestVersions.some((pack) => pack.contentHash === current.contentHash)
+    ) {
+      addIssue(
+        errors,
+        diagnostics,
+        {
+          entityId: courseId,
+          field: "packs.version",
+          message: "course pack version may increase only when pack content changes.",
+          fix: "restore the highest version for unchanged content or change pack content before increasing it.",
+        },
+        "catalog.json",
+      );
+    }
+  }
 }
 
 function validateCommittedContentHistory(
@@ -699,9 +782,16 @@ function schemaFix(message: string): string {
     return "remove replacedBy; it is allowed only on a retired skill.";
   }
   if (/unrecognized key/i.test(message)) return "remove the undocumented field.";
+  if (/lowercase kebab-case entity ID/i.test(message)) {
+    return "use a lowercase kebab-case course ID such as 3e-maths.";
+  }
+  if (/pack version must be a positive integer/i.test(message)) {
+    return "set the pack version to a positive integer greater than zero.";
+  }
   if (/expected array/i.test(message)) return "provide an array with the required items.";
   if (/expected number/i.test(message)) return "use a positive integer.";
   if (/expected string/i.test(message)) return "provide a non-empty string.";
+  if (/sha-256 hex digest/i.test(message)) return "use the lowercase 64-character SHA-256 hash of the pack content.";
   return "correct this field to match its schema.";
 }
 
@@ -1009,12 +1099,37 @@ export function validateContentDirectory(directory: string): ContentDirectoryVal
   const catalogParsed = catalogRaw === undefined ? undefined : CatalogSchema.safeParse(catalogRaw);
   if (catalogParsed && !catalogParsed.success) {
     for (const issue of catalogParsed.error.issues) {
+      const section = issue.path[0];
       const entryIndex = typeof issue.path[1] === "number" ? issue.path[1] : -1;
-      const rawEntries =
-        catalogRaw !== null && typeof catalogRaw === "object" && "entries" in catalogRaw
-          ? catalogRaw.entries
+      const catalogRecord =
+        catalogRaw !== null && typeof catalogRaw === "object"
+          ? catalogRaw as Record<string, unknown>
           : undefined;
-      const rawEntry = Array.isArray(rawEntries) && entryIndex >= 0 ? rawEntries[entryIndex] : undefined;
+      const rawCollection = typeof section === "string" ? catalogRecord?.[section] : undefined;
+      const rawEntry = Array.isArray(rawCollection) && entryIndex >= 0
+        ? rawCollection[entryIndex]
+        : undefined;
+      const rawEntryRecord = rawEntry !== null && typeof rawEntry === "object"
+        ? rawEntry as Record<string, unknown>
+        : undefined;
+      const courseId = typeof rawEntryRecord?.courseId === "string"
+        ? rawEntryRecord.courseId
+        : undefined;
+      if (section === "packs") {
+        const fieldPath = issue.path.slice(entryIndex >= 0 ? 2 : 1);
+        addIssue(
+          errors,
+          diagnostics,
+          {
+            ...(courseId ? { entityId: courseId } : {}),
+            field: `packs${entryIndex >= 0 ? `.${entryIndex}` : ""}${fieldPath.length > 0 ? `.${pathText(fieldPath)}` : ""}`,
+            message: issue.message,
+            fix: schemaFix(issue.message),
+          },
+          "catalog.json",
+        );
+        continue;
+      }
       reportSchemaIssues(errors, diagnostics, "catalog.json", objectId(rawEntry), [
         { path: entryIndex >= 0 ? issue.path.slice(2) : issue.path, message: issue.message },
       ]);
@@ -1373,6 +1488,23 @@ export function validateContentDirectory(directory: string): ContentDirectoryVal
         );
       }
       seenCatalogIds.add(entry.id);
+    }
+    const seenPackCourseIds = new Set<string>();
+    for (const pack of catalog.packs) {
+      if (seenPackCourseIds.has(pack.courseId)) {
+        addIssue(
+          errors,
+          diagnostics,
+          {
+            entityId: pack.courseId,
+            field: "packs.courseId",
+            message: "duplicate course pack catalog entry.",
+            fix: "keep exactly one last-version entry per course.",
+          },
+          "catalog.json",
+        );
+      }
+      seenPackCourseIds.add(pack.courseId);
     }
     for (const entry of catalog.entries) {
       const working = entities.get(entry.id);

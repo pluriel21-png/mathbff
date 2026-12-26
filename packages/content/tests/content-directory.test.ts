@@ -80,6 +80,7 @@ function makeContentDirectory(directory?: string) {
       status: "published",
       contentHash: contentHash(entity),
     })),
+    packs: [],
   };
 
   mkdirSync(path.join(root, "skills"), { recursive: true });

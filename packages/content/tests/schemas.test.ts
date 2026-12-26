@@ -560,6 +560,7 @@ describe("content schemas", () => {
             status: "retired",
           },
         ],
+        packs: [],
       }).success,
     ).toBe(true);
   });
@@ -575,6 +576,7 @@ describe("content schemas", () => {
           status: "published",
         },
       ],
+      packs: [],
     });
     expect(result.success).toBe(false);
     if (!result.success) {
@@ -594,6 +596,7 @@ describe("content schemas", () => {
           replacedBy: "new-thales-skill",
         },
       ],
+      packs: [],
     });
     expect(result.success).toBe(false);
   });
@@ -617,6 +620,7 @@ describe("content schemas", () => {
   it("rejects catalog content changes without a version increase", () => {
     const previousCatalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "thales-recognise",
@@ -628,6 +632,7 @@ describe("content schemas", () => {
     };
     const currentCatalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "thales-recognise",
@@ -645,6 +650,7 @@ describe("content schemas", () => {
   it("requires a version increase when a published item's content changes", () => {
     const baseline = {
       schemaVersion: 1 as const,
+      packs: [],
       entries: [
         {
           id: "thales-missing-length-1",
@@ -662,6 +668,7 @@ describe("content schemas", () => {
   it("accepts changed published content after its version increases", () => {
     const baseline = {
       schemaVersion: 1 as const,
+      packs: [],
       entries: [
         {
           id: "thales-missing-length-1",
@@ -685,6 +692,7 @@ describe("content schemas", () => {
     delete authoredExercise.stages[0]?.distractorCount;
     const baseline = {
       schemaVersion: 1 as const,
+      packs: [],
       entries: [
         {
           id: "thales-missing-length-1",
@@ -706,6 +714,7 @@ describe("content schemas", () => {
   it("rejects a catalog transition that drops a previously published ID", () => {
     const previousCatalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "thales-recognise",
@@ -716,13 +725,14 @@ describe("content schemas", () => {
       ],
     };
     expect(
-      validateCatalogTransition({ schemaVersion: 1, entries: [] }, previousCatalog).errors.join("\n"),
+      validateCatalogTransition({ schemaVersion: 1, packs: [], entries: [] }, previousCatalog).errors.join("\n"),
     ).toMatch(/previously cataloged ID "thales-recognise" is missing/i);
   });
 
   it("rejects a retired catalog ID returning to published status", () => {
     const previousCatalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "old-thales-skill",
@@ -734,6 +744,7 @@ describe("content schemas", () => {
     };
     const currentCatalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "old-thales-skill",
@@ -751,6 +762,7 @@ describe("content schemas", () => {
   it("rejects a retired catalog entry whose replacement ID is absent", () => {
     const currentCatalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "old-thales-skill",
@@ -762,13 +774,14 @@ describe("content schemas", () => {
       ],
     };
     expect(
-      validateCatalogTransition(currentCatalog, { schemaVersion: 1, entries: [] }).errors.join("\n"),
+      validateCatalogTransition(currentCatalog, { schemaVersion: 1, packs: [], entries: [] }).errors.join("\n"),
     ).toMatch(/old-thales-skill.*replacement.*new-thales-skill.*published item present/i);
   });
 
   it("requires a version increase when a retired catalog entry changes", () => {
     const previousCatalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "old-thales-skill",
@@ -780,6 +793,7 @@ describe("content schemas", () => {
     };
     const currentCatalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "old-thales-skill",
@@ -798,6 +812,7 @@ describe("content schemas", () => {
   it("requires a version increase when a retired tombstone changes its replacement", () => {
     const previousCatalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "old-thales-skill",
@@ -809,6 +824,7 @@ describe("content schemas", () => {
     };
     const currentCatalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "old-thales-skill",
@@ -834,6 +850,7 @@ describe("content schemas", () => {
   it("requires a version increase when a retired course-pack tombstone changes", () => {
     const oldCatalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "old-thales-skill",
@@ -864,6 +881,7 @@ describe("content schemas", () => {
   it("rejects a course-pack tombstone whose version decreases", () => {
     const oldCatalog = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: "old-thales-skill",
@@ -937,6 +955,7 @@ describe("content hashes", () => {
   it("compares an entity hash against the raw item rather than its parsed defaults", () => {
     const baseline = {
       schemaVersion: 1,
+      packs: [],
       entries: [
         {
           id: exercise.id,
