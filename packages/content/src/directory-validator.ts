@@ -28,10 +28,26 @@ import {
   type ValidationResult,
 } from "./validator.ts";
 
-export type ContentDirectoryValidationResult = ValidationResult & {
-  notices: string[];
-  diagnostics: StructuredValidationError[];
+export type ValidatedContentDirectory = {
+  courses: Course[];
+  skills: Skill[];
+  exercises: GuidedSlotsExercise[];
 };
+
+export type ContentDirectoryValidationResult =
+  | {
+      valid: true;
+      errors: [];
+      content: ValidatedContentDirectory;
+      notices: string[];
+      diagnostics: StructuredValidationError[];
+    }
+  | {
+      valid: false;
+      errors: string[];
+      notices: string[];
+      diagnostics: StructuredValidationError[];
+    };
 
 type EntityKind = "course" | "topic" | "skill" | "exercise";
 type LocatedEntity = {
@@ -965,7 +981,7 @@ export function validateContentDirectory(directory: string): ContentDirectoryVal
         fix: "create it or pass the path to a readable content directory.",
       },
     );
-    return { ...result(errors), notices, diagnostics };
+    return { valid: false, errors, notices, diagnostics };
   }
   if (!rootStats.isDirectory()) {
     addIssue(
@@ -977,7 +993,7 @@ export function validateContentDirectory(directory: string): ContentDirectoryVal
         fix: "pass the path to a content directory.",
       },
     );
-    return { ...result(errors), notices, diagnostics };
+    return { valid: false, errors, notices, diagnostics };
   }
 
   for (const unsupported of ["flashcards", "dedicated", "profiles"]) {
@@ -1586,7 +1602,19 @@ export function validateContentDirectory(directory: string): ContentDirectoryVal
   );
 
   const uniqueErrors = [...new Set(errors)];
-  return { ...result(uniqueErrors), notices, diagnostics };
+  const validation = result(uniqueErrors);
+  if (!validation.valid) return { ...validation, notices, diagnostics };
+
+  return {
+    ...validation,
+    notices,
+    diagnostics,
+    content: {
+      courses,
+      skills: locatedSkills.map(({ skill }) => skill),
+      exercises: locatedExercises.map(({ exercise }) => exercise),
+    },
+  };
 }
 
 function result(errors: string[]): ValidationResult {

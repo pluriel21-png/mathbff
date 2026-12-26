@@ -531,6 +531,7 @@ export type Course = z.infer<typeof CourseSchema>;
 export type Courses = z.infer<typeof CoursesSchema>;
 export type Skill = z.infer<typeof SkillSchema>;
 export type Skills = z.infer<typeof SkillsSchema>;
+export type ContentStatus = z.infer<typeof ContentStatusSchema>;
 export type Figure = z.infer<typeof FigureSchema>;
 export type FigureElement = z.infer<typeof FigureElementSchema>;
 export type GuidedSlotsExercise = z.infer<typeof GuidedSlotsExerciseSchema>;

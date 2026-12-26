@@ -22,6 +22,7 @@ export {
 } from "./schemas.ts";
 export type {
   ContentCatalog,
+  ContentStatus,
   Course,
   CoursePack,
   Courses,
@@ -31,3 +32,5 @@ export type {
   Skill,
   Skills,
 } from "./schemas.ts";
+export { InMemoryContentRepository } from "./content-repository.ts";
+export type { ContentListItem } from "./content-repository.ts";

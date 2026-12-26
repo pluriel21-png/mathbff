@@ -90,7 +90,7 @@ Behaviour, as in `trois-chemins.js`:
 
 - For an exercise containing any non-expert skill, show skill-linked questions separately. Each stage uses its own automatically selected level: easy pre-places its `fixed` cards; intermediate starts with all slots empty; expert shows the question, relevant statement, figure and `given` only, with no guided steps or hints.
 - If all the exercise's skills are expert, show the original exercise as a whole: question and relevant figure, without guided steps or hints. The learner solves it independently, reveals the complete solution and gives one rating for all the exercise's skills. No written input is required.
-- In easy and intermediate modes, cards and drawn distractors are shuffled. A card fills at most one slot. "Vérifier" is available at any time; a stage is validated when every slot holds an accepted card. Hints are offered per slot after checking; a distractor shows its diagnostic.
+- In easy and intermediate modes, cards and drawn distractors are shuffled. A card fills at most one slot. "Vérifier" is available at any time; a stage is validated when every slot holds an accepted card. Hints are offered per slot after checking; a distractor shows its diagnostic as soon as the stage is checked, and a progressive diagnostic advances with the slot's hints.
 - The appropriate stage solution, or the complete solution for a whole exercise, can be opened without changing the learner's work.
 - Before revealing an answer, encourage the learner to write their reasoning and calculations on paper. This is optional and is not checked or collected by the app.
 - An unfinished stage can be resumed. A draft is discarded if the exercise `version` changed.

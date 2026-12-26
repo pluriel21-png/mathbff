@@ -6,7 +6,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./validator": "./src/validator.ts",
-    "./directory-validator": "./src/directory-validator.ts"
+    "./directory-validator": "./src/directory-validator.ts",
+    "./preview": "./src/preview-adapter.ts",
+    "./vite-plugin": "./src/vite-preview-plugin.ts"
   },
   "scripts": {
     "content:validate": "node scripts/content-validate.mjs",
