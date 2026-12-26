@@ -51,6 +51,7 @@ const exercise = {
     alt: "Figure de Thalès.",
     elements: [
       { id: "A", kind: "point", at: [5, 7] },
+      { id: "B", kind: "point", at: [0, 0] },
       { id: "AB", kind: "segment", points: ["A", "B"] },
     ],
   },
@@ -505,7 +506,10 @@ describe("content schemas", () => {
           ],
           figure: {
             ...exercise.figure,
-            elements: [{ id: "A", kind: "point" }, { id: "A", kind: "point" }],
+            elements: [
+              { id: "A", kind: "point", at: [0, 0] },
+              { id: "A", kind: "point", at: [1, 1] },
+            ],
           },
         },
         secondExercise,

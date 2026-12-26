@@ -246,6 +246,37 @@ it("does not report exercises as referencing an invalid skill as unknown", () =>
   expect(errors).not.toMatch(/catalog\.json.*thales-recognise.*published catalog item is missing/i);
 });
 
+it("reports figure schema failures by exercise, element ID and field with a useful fix", () => {
+  const { root, exercises } = makeContentDirectory();
+  const exercise = exercises[0]!;
+  const figure = exercise.figure as {
+    elements: Array<Record<string, unknown>>;
+  } & Record<string, unknown>;
+  const invalidExercise = {
+    ...exercise,
+    figure: {
+      ...figure,
+      elements: [
+        ...figure.elements,
+        { id: "bad-radius", kind: "circle", center: "A", radius: 0 },
+      ],
+    },
+  };
+  writeFileSync(
+    path.join(root, "exercises", "3e-maths", `${String(exercise.id)}.json`),
+    JSON.stringify(invalidExercise),
+  );
+
+  const validation = validateContentDirectory(root);
+
+  expect(validation.diagnostics).toContainEqual(expect.objectContaining({
+    entityId: "thales-missing-length-1",
+    field: "figure.elements.bad-radius.radius",
+    message: expect.stringMatching(/thales-missing-length-1.*bad-radius.*radius/i),
+    fix: expect.stringMatching(/positive value greater than zero/i),
+  }));
+});
+
 it("does not report references to an invalid course as missing", () => {
   const { root } = makeContentDirectory();
   writeFileSync(

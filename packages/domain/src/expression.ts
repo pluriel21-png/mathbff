@@ -240,6 +240,38 @@ function parseExpression(source: string): ExpressionNode {
   return new ExpressionParser(source).parse();
 }
 
+function collectVariables(node: ExpressionNode, variables: Set<string>): void {
+  switch (node.kind) {
+    case "number":
+      return;
+    case "variable":
+      variables.add(node.name);
+      return;
+    case "unary":
+    case "sqrt":
+      collectVariables(node.operand, variables);
+      return;
+    case "binary":
+      collectVariables(node.left, variables);
+      collectVariables(node.right, variables);
+  }
+}
+
+export function validateExpression(source: string, allowedVariables: readonly string[] = []): void {
+  const expression = parseExpression(source);
+  const allowed = new Set(allowedVariables);
+  const variables = new Set<string>();
+  collectVariables(expression, variables);
+  for (const variable of variables) {
+    if (!allowed.has(variable)) {
+      const guidance = allowed.size > 0
+        ? `use one of: ${[...allowed].join(", ")}`
+        : "this expression does not allow variables";
+      throw new Error(`Variable "${variable}" is not available here; ${guidance}.`);
+    }
+  }
+}
+
 export function evaluateExpression(
   source: string,
   variables: Readonly<Record<string, number>> = {},

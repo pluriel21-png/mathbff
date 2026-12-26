@@ -5,10 +5,11 @@ import {
   type ContentCatalog,
   type Course,
   type CoursePack,
+  type Figure,
   type GuidedSlotsExercise,
   type Skill,
 } from "./schemas.ts";
-import { evaluateCheck } from "@mathbff/domain";
+import { evaluateCheck, validateExpression } from "@mathbff/domain";
 
 export type ValidationResult = { valid: true; errors: [] } | { valid: false; errors: string[] };
 export type StructuredValidationError = {
@@ -63,6 +64,110 @@ function packIssueText(input: unknown, issuePath: PropertyKey[], message: string
   const field = fieldPath.length > 0 ? pathText(fieldPath) : "schema";
   const subject = id ? `${kind} "${id}" ${field}` : `Content ${pathText(issuePath)}`;
   return `${subject}: ${message}`;
+}
+
+export function figureSchemaFix(field: string, message: string, elementKind?: string): string {
+  if (/plain text without LaTeX/i.test(message)) {
+    return "remove dollar signs and backslashes; write the label or text as plain text.";
+  }
+  if (field === "figure" && /expected object/i.test(message)) {
+    return /received null/i.test(message)
+      ? "remove the optional figure field or replace null with a figure object."
+      : "remove the optional figure field or provide an object matching the figure schema.";
+  }
+  if (/unrecognized key/i.test(message)) return "remove the undocumented field from this figure element.";
+  if (/exactly one of through or radius/i.test(message)) return "set exactly one of through or radius on the circle.";
+  if (/radius.*greater than zero/i.test(message)) return "set radius to a positive value greater than zero.";
+  if (/bounding box must have positive width/i.test(message)) return "set the maximum x coordinate greater than the minimum x coordinate.";
+  if (/bounding box must have positive height/i.test(message)) return "set the maximum y coordinate greater than the minimum y coordinate.";
+  if (/slider minimum must be less than its maximum/i.test(message)) return "set the slider maximum greater than its minimum.";
+  if (/graph domain minimum must be less than its maximum/i.test(message)) return "set the domain minimum less than its maximum.";
+  if (/angle marks must be between one and three/i.test(message)) return "set angle marks to an integer from 1 to 3.";
+  if (/parallel mark count must be between one and three/i.test(message)) return "set parallel mark count to an integer from 1 to 3.";
+  if (/length label text must not be empty/i.test(message)) return "write a non-empty plain-text length label.";
+  if (/slider label must not be empty/i.test(message)) return "write a non-empty plain-text slider label.";
+  if (/figure annotation text must not be empty/i.test(message)) return "write a non-empty plain-text figure annotation.";
+  if (/slider.*step/i.test(message) || field.endsWith(".step")) return "set step to a number greater than zero.";
+  if (/slider.*value/i.test(message) || field.endsWith(".value")) return "set value within the inclusive slider minimum and maximum.";
+  if (/slider id/i.test(message) || (field.endsWith(".id") && elementKind === "slider")) {
+    return 'the slider ID must start with a letter, then use only letters, digits or underscores; do not use "x" or "sqrt".';
+  }
+  if (field.endsWith(".kind")) {
+    return "choose a supported figure kind: point, pointOn, segment, line, circle, polygon, angle, rightAngle, parallelMarks, lengthLabel, functionGraph, slider or text.";
+  }
+  if (field.endsWith(".at") || field.includes(".at.")) return "provide the coordinates as a pair of numbers: [x, y].";
+  if (field.endsWith(".id")) {
+    return "use a local element ID beginning with a letter and containing only letters, digits, _ or -.";
+  }
+  if (field.endsWith(".expr")) return "correct the expression syntax and use only x or earlier slider IDs.";
+  if (field.endsWith(".points")) return "use distinct IDs of earlier point or pointOn elements.";
+  if (field.endsWith(".on")) return "set on to the ID of an earlier segment or line.";
+  if (field.endsWith(".segments")) return "use distinct IDs of earlier segment elements.";
+  return "provide the required field using the figure element table.";
+}
+
+function schemaDiagnostic(input: unknown, issuePath: PropertyKey[], issueMessage: string): StructuredValidationError {
+  const root = input as { exercises?: unknown[]; skills?: unknown[]; course?: unknown };
+  const section = String(issuePath[0] ?? "");
+  const entityIndex = Number(issuePath[1]);
+  const entity = section === "course"
+    ? root.course
+    : Number.isInteger(entityIndex) && Array.isArray(root[section as "skills" | "exercises"])
+      ? root[section as "skills" | "exercises"]?.[entityIndex]
+      : undefined;
+  const entityId = entity && typeof entity === "object" && "id" in entity ? String(entity.id) : "";
+
+  if (
+    section === "exercises" &&
+    issuePath[2] === "figure" &&
+    issuePath[3] === "elements" &&
+    typeof issuePath[4] === "number"
+  ) {
+    const figure = entity && typeof entity === "object" && "figure" in entity
+      ? entity.figure
+      : undefined;
+    const elements = figure && typeof figure === "object" && "elements" in figure
+      ? figure.elements
+      : undefined;
+    const element = Array.isArray(elements) ? elements[issuePath[4]] : undefined;
+    const elementId = element && typeof element === "object" && "id" in element
+      ? String(element.id)
+      : String(issuePath[4]);
+    const suffix = issuePath.slice(5).map(String);
+    const field = `figure.elements.${elementId}${suffix.length > 0 ? `.${suffix.join(".")}` : ""}`;
+    const fieldName = suffix.at(-1) ?? "element";
+    return {
+      entityId,
+      field,
+      message: `Exercise "${entityId}" figure element "${elementId}" field "${fieldName}": ${issueMessage}`,
+      fix: figureSchemaFix(
+        field,
+        issueMessage,
+        element && typeof element === "object" && "kind" in element
+          ? String(element.kind)
+          : undefined,
+      ),
+    };
+  }
+
+  if (section === "exercises" && issuePath[2] === "figure") {
+    const suffix = issuePath.slice(3).map(String);
+    const field = `figure${suffix.length > 0 ? `.${suffix.join(".")}` : ""}`;
+    return {
+      entityId,
+      field,
+      message: `Exercise "${entityId}" figure field "${field}": ${issueMessage}`,
+      fix: figureSchemaFix(field, issueMessage),
+    };
+  }
+
+  const display = packIssueText(input, issuePath, issueMessage);
+  return {
+    entityId,
+    field: pathText(issuePath),
+    message: display,
+    fix: "correct this field to match its schema.",
+  };
 }
 
 function canonicalJson(value: unknown): string {
@@ -380,6 +485,142 @@ function canFillEverySlot(slots: CoursePack["exercises"][number]["stages"][numbe
   return orderedSlots.every((slot) => assign(slot, new Set()));
 }
 
+function validateFigure(
+  exercise: GuidedSlotsExercise,
+  errors: string[],
+  diagnostics: StructuredValidationError[],
+): void {
+  const figure = exercise.figure;
+  if (!figure) return;
+
+  const laterElements = new Map<string, number>();
+  figure.elements.forEach((element, index) => {
+    if (!laterElements.has(element.id)) laterElements.set(element.id, index);
+  });
+  const earlierKinds = new Map<string, string>();
+  const report = (field: string, message: string, fix: string) =>
+    addSemanticError(
+      errors,
+      diagnostics,
+      exercise.id,
+      `figure.elements.${field}`,
+      `Exercise "${exercise.id}" figure element ${message}`,
+      fix,
+    );
+  const reference = (
+    element: Figure["elements"][number],
+    field: string,
+    id: string,
+    allowedKinds: readonly string[],
+  ) => {
+    const fullField = `${element.id}.${field}`;
+    const kind = earlierKinds.get(id);
+    if (id === element.id) {
+      report(
+        fullField,
+        `"${element.id}" field "${field}" cannot reference itself; it must reference an earlier ${allowedKinds.join(" or ")} element.`,
+        `change "${field}" to the ID of an earlier ${allowedKinds.join(" or ")} element.`,
+      );
+    } else if (kind === undefined) {
+      if (laterElements.has(id)) {
+        report(
+          fullField,
+          `"${element.id}" field "${field}" must reference an earlier element; "${id}" is declared later.`,
+          `move "${id}" before "${element.id}" or change the reference to an earlier element ID.`,
+        );
+      } else {
+        report(
+          fullField,
+          `"${element.id}" field "${field}" references unknown element ID "${id}".`,
+          `add "${id}" earlier with an allowed kind, or correct the reference.`,
+        );
+      }
+    } else if (!allowedKinds.includes(kind)) {
+      report(
+        fullField,
+        `"${element.id}" field "${field}" references "${id}" of kind "${kind}"; expected ${allowedKinds.join(" or ")}.`,
+        `reference an earlier ${allowedKinds.join(" or ")} element instead.`,
+      );
+    }
+  };
+  const referenceList = (
+    element: Figure["elements"][number],
+    field: string,
+    ids: readonly string[],
+    allowedKinds: readonly string[],
+  ) => {
+    const seen = new Set<string>();
+    let hasDuplicates = false;
+    for (const id of ids) {
+      if (seen.has(id)) hasDuplicates = true;
+      seen.add(id);
+    }
+    if (hasDuplicates) {
+      report(
+        `${element.id}.${field}`,
+        `"${element.id}" field "${field}" repeats an element ID in its reference list.`,
+        "remove repeated IDs and use distinct references.",
+      );
+    }
+    for (const id of ids) reference(element, field, id, allowedKinds);
+  };
+
+  figure.elements.forEach((element) => {
+    switch (element.kind) {
+      case "pointOn":
+        reference(element, "on", element.on, ["segment", "line"]);
+        break;
+      case "segment":
+      case "line":
+      case "polygon":
+      case "angle":
+      case "rightAngle":
+      case "lengthLabel":
+        referenceList(element, "points", element.points, ["point", "pointOn"]);
+        break;
+      case "circle":
+        reference(element, "center", element.center, ["point", "pointOn"]);
+        if (element.through !== undefined) {
+          reference(element, "through", element.through, ["point", "pointOn"]);
+        }
+        break;
+      case "parallelMarks":
+        referenceList(element, "segments", element.segments, ["segment"]);
+        break;
+      case "functionGraph": {
+        const allowed = ["x", ...[...earlierKinds].filter(([, kind]) => kind === "slider").map(([id]) => id)];
+        try {
+          validateExpression(element.expr, allowed);
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : String(error);
+          const variable = reason.match(/Variable "([^"]+)"/)?.[1];
+          const laterSlider = variable !== undefined &&
+            figure.elements.some((candidate) =>
+              candidate.kind === "slider" &&
+              candidate.id === variable &&
+              laterElements.get(candidate.id)! > figure.elements.indexOf(element),
+            );
+          const message = laterSlider
+            ? `Exercise "${exercise.id}" figure element "${element.id}" field "expr": variable "${variable}" refers to a slider declared later; use x or an earlier slider ID.`
+            : `Exercise "${exercise.id}" figure element "${element.id}" field "expr": ${reason}`;
+          addSemanticError(
+            errors,
+            diagnostics,
+            exercise.id,
+            `figure.elements.${element.id}.expr`,
+            message,
+            laterSlider
+              ? `move slider "${variable}" before "${element.id}" or change the expression.`
+              : "correct the expression syntax and use only x or earlier slider IDs.",
+          );
+        }
+        break;
+      }
+    }
+    if (!earlierKinds.has(element.id)) earlierKinds.set(element.id, element.kind);
+  });
+}
+
 function validateExercises(
   pack: CoursePack,
   errors: string[],
@@ -446,13 +687,14 @@ function validateExercises(
           errors,
           diagnostics,
           exercise.id,
-          "figure.elements[].id",
+          `figure.elements.${element.id}.id`,
           `Exercise "${exercise.id}" figure has duplicate element ID "${element.id}".`,
           "assign a unique element ID within the figure.",
         );
       }
       figureIds.add(element.id);
     }
+    validateFigure(exercise, errors, diagnostics);
 
     for (const check of exercise.checks ?? []) {
       try {
@@ -903,15 +1145,12 @@ export function validateCoursePackWithDiagnostics(
 ): DetailedValidationResult {
   const parsed = CoursePackSchema.safeParse(input);
   if (!parsed.success) {
-    const errors = parsed.error.issues.map((issue) => packIssueText(input, issue.path, issue.message));
+    const diagnostics = parsed.error.issues.map((issue) =>
+      schemaDiagnostic(input, issue.path, issue.message),
+    );
     return {
-      result: result(errors),
-      diagnostics: parsed.error.issues.map((issue, index) => ({
-        entityId: "",
-        field: pathText(issue.path),
-        message: errors[index] ?? issue.message,
-        fix: "correct this field to match the content schema.",
-      })),
+      result: result(diagnostics.map(({ message }) => message)),
+      diagnostics,
     };
   }
 

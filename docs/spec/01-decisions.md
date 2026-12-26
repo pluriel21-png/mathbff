@@ -50,7 +50,7 @@
 | CMS form | Content files + AI agent in VS Code + validator + preview screen |
 | Content version baseline | A committed catalog of published content (ID, version, content hash), updated when a pack is built from published content. Reformatting a file without changing its meaning needs no new version |
 | Course pack | One JSON file per course: course, skills and published exercises, with a pack version number |
-| Checks and graph expressions | `+ - * /`, powers, parentheses and square root; numerical checks allow a tiny rounding error |
+| Checks and graph expressions | `+ - * /`, powers, parentheses and square root; numerical checks allow a tiny rounding error. Graph expressions may also use the figure's sliders |
 | AI agent | GitHub Copilot Free in VS Code; accept its usage limits |
 | Development agents | The app is developed with the custom agents in `.github/agents/` on the owner's GitHub Copilot Business or Enterprise plan. This does not change the content-authoring choice above |
 | Local Git | Agents may use a local Git repository with no remote, one commit per approved task |

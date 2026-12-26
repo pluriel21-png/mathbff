@@ -1,1 +1,1 @@
-export { evaluateCheck, evaluateExpression } from "./expression.ts";
+export { evaluateCheck, evaluateExpression, validateExpression } from "./expression.ts";

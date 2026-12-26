@@ -386,6 +386,102 @@ describe("content validation CLI", () => {
     expect(result.stderr).toBe("");
   });
 
+  it.each([
+    ["a point label", (exercise: Record<string, unknown>) => {
+      const figure = exercise.figure as { elements: Array<Record<string, unknown>> };
+      const point = figure.elements.find((element) => element.id === "A");
+      if (!point) throw new Error("The figure fixture must contain point A.");
+      point.label = "$\\alpha$";
+    }],
+    ["a text element", (exercise: Record<string, unknown>) => {
+      const figure = exercise.figure as { elements: Array<Record<string, unknown>> };
+      const text = figure.elements.find((element) => element.kind === "text");
+      if (!text) throw new Error("The figure fixture must contain a text element.");
+      text.text = "$x^2$";
+    }],
+  ])("rejects LaTeX in %s with an actionable CLI error", (_field, mutate) => {
+    const directory = mkdtempSync(path.join(os.tmpdir(), "mathbff-content-cli-"));
+    const contentDirectory = path.join(directory, "content");
+    cpSync(fixturePath, contentDirectory, { recursive: true });
+
+    try {
+      const exercisePath = path.join(
+        contentDirectory,
+        "exercises/3e-maths/thales-figure-all-kinds-draft.json",
+      );
+      const exercise = JSON.parse(readFileSync(exercisePath, "utf8")) as Record<string, unknown>;
+      mutate(exercise);
+      writeJson(exercisePath, exercise);
+
+      const result = runCli(contentDirectory);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/plain text|LaTeX/i);
+      expect(result.stderr).toMatch(/figure\.elements\./i);
+      expect(result.stderr).toMatch(/Fix:/i);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("reports a null optional figure at the figure field, not a nonexistent child field", () => {
+    const directory = mkdtempSync(path.join(os.tmpdir(), "mathbff-content-cli-"));
+    const contentDirectory = path.join(directory, "content");
+    cpSync(fixturePath, contentDirectory, { recursive: true });
+
+    try {
+      const exercisePath = path.join(
+        contentDirectory,
+        "exercises/3e-maths/thales-figure-all-kinds-draft.json",
+      );
+      const exercise = JSON.parse(readFileSync(exercisePath, "utf8")) as Record<string, unknown>;
+      exercise.figure = null;
+      writeJson(exercisePath, exercise);
+
+      const result = runCli(contentDirectory);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/field "figure":/i);
+      expect(result.stderr).not.toMatch(/field "figure\.Content"/i);
+      expect(result.stderr).toMatch(/received null/i);
+      expect(result.stderr).toMatch(/Fix:/i);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("reports a self-reference with a fix that does not ask to move the element before itself", () => {
+    const directory = mkdtempSync(path.join(os.tmpdir(), "mathbff-content-cli-"));
+    const contentDirectory = path.join(directory, "content");
+    cpSync(fixturePath, contentDirectory, { recursive: true });
+
+    try {
+      const exercisePath = path.join(
+        contentDirectory,
+        "exercises/3e-maths/thales-figure-all-kinds-draft.json",
+      );
+      const exercise = JSON.parse(readFileSync(exercisePath, "utf8")) as {
+        figure: { elements: Array<Record<string, unknown>> };
+      };
+      exercise.figure.elements.push({
+        id: "self",
+        kind: "pointOn",
+        on: "self",
+        ratio: 0.5,
+      });
+      writeJson(exercisePath, exercise);
+
+      const result = runCli(contentDirectory);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/figure\.elements\.self\.on/i);
+      expect(result.stderr).not.toMatch(/declared later|move "self" before "self"/i);
+      expect(result.stderr).toMatch(/Fix:.*earlier.*segment.*line/i);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
   it("exits non-zero with a clear message for a missing directory", () => {
     const missingDirectory = path.join(os.tmpdir(), "mathbff-content-cli-missing");
     const result = spawnSync(process.execPath, [cliPath, missingDirectory], {

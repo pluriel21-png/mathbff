@@ -1,6 +1,6 @@
 # Content model
 
-The Zod schemas in `packages/content` are the executable form of this document. They generate JSON Schema files so VS Code and agents get validation while editing.
+The Zod schemas in `packages/content` are the executable form of this document. They generate JSON Schema files so VS Code and agents get validation while editing. **Proposal:** rules that compare several fields are not in the JSON Schemas; `content:validate` is authoritative.
 
 ## Layout
 
@@ -150,6 +150,25 @@ A declarative description rendered by an adapter over JSXGraph, so content never
 `ratio` runs from the segment's first point to its second. The optional `caption` is visible text, for example when a figure is not to scale.
 
 Element kinds for v1: `point`, `pointOn`, `segment`, `line`, `circle`, `polygon`, `angle`, `rightAngle`, `parallelMarks`, `lengthLabel`, `functionGraph` (`"expr": "x^2 - 2*x"`), `slider`, `text`. References point to earlier element IDs.
+
+Fields of each element, besides `id` and `kind` (owner approved); `?` marks an optional field:
+
+| Kind | Fields |
+|---|---|
+| `point` | `at` `[x, y]`, `label?`, `draggable?` (default false) |
+| `pointOn` | `on` (a `segment` or `line`), `ratio`, `label?`, `draggable?` |
+| `segment`, `line` | `points` (two), `dashed?` |
+| `circle` | `center`, then either `through` or `radius`; `dashed?` |
+| `polygon` | `points` (three or more), `filled?` |
+| `angle` | `points` (side, vertex, side; anticlockwise), `label?`, `marks?` (1 to 3) |
+| `rightAngle` | `points` (side, vertex, side) |
+| `parallelMarks` | `segments` (two or more), `count?` (1 to 3) |
+| `lengthLabel` | `points` (two), `text` |
+| `functionGraph` | `expr`, `domain?` `[min, max]` (default: visible width), `label?`, `dashed?` |
+| `slider` | `at`, `min`, `max`, `step`, `value`, `label` |
+| `text` | `at`, `text` |
+
+A point reference names a `point` or a `pointOn`. **Proposal:** a reference list does not repeat an element; `radius` and `step` are positive; a slider has `min` < `max` with `value` between them; `domain` is ordered; `boundingBox` is `[xmin, ymax, xmax, ymin]` with a positive width and height; `expr`, the `text` fields and a slider `label` are not empty. Labels and texts are plain text without LaTeX, and colours come from the app, not from content (owner approved). A graph expression may use `x` and the IDs of earlier sliders (owner decision), so a slider ID is letters, digits and `_`, and is neither `x` nor `sqrt` (**Proposal**).
 
 ## Profile
 

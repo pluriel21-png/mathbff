@@ -231,12 +231,178 @@ export const FigureElementKindSchema = z.enum([
   "text",
 ]);
 
-export const FigureElementSchema = z
-  .object({
-    id: LocalIdSchema,
-    kind: FigureElementKindSchema,
-  })
-  .passthrough();
+const FigurePointReferenceSchema = LocalIdSchema;
+const CoordinateSchema = z.tuple([z.number(), z.number()]);
+const PointReferenceListSchema = z.array(FigurePointReferenceSchema);
+const SharedFigureElementFields = { id: LocalIdSchema };
+const FigurePlainTextSchema = z.string().regex(
+  /^[^$\\]*$/,
+  "Figure labels and texts must be plain text without LaTeX markers ($ or backslash).",
+);
+const LengthLabelTextSchema = FigurePlainTextSchema.min(1, "Length label text must not be empty.");
+const FigureAnnotationTextSchema = FigurePlainTextSchema.min(1, "Figure annotation text must not be empty.");
+const OptionalLabelFields = { label: FigurePlainTextSchema.optional() };
+const OptionalDashedFields = { dashed: z.boolean().optional() };
+
+const PointElementSchema = z.strictObject({
+  ...SharedFigureElementFields,
+  kind: z.literal("point"),
+  at: CoordinateSchema,
+  ...OptionalLabelFields,
+  draggable: z.boolean().optional(),
+});
+const PointOnElementSchema = z.strictObject({
+  ...SharedFigureElementFields,
+  kind: z.literal("pointOn"),
+  on: FigurePointReferenceSchema,
+  ratio: z.number(),
+  ...OptionalLabelFields,
+  draggable: z.boolean().optional(),
+});
+const SegmentElementSchema = z.strictObject({
+  ...SharedFigureElementFields,
+  kind: z.literal("segment"),
+  points: z.tuple([FigurePointReferenceSchema, FigurePointReferenceSchema]),
+  ...OptionalDashedFields,
+});
+const LineElementSchema = z.strictObject({
+  ...SharedFigureElementFields,
+  kind: z.literal("line"),
+  points: z.tuple([FigurePointReferenceSchema, FigurePointReferenceSchema]),
+  ...OptionalDashedFields,
+});
+const CircleElementSchema = z.strictObject({
+  ...SharedFigureElementFields,
+  kind: z.literal("circle"),
+  center: FigurePointReferenceSchema,
+  through: FigurePointReferenceSchema.optional(),
+  radius: z.number().positive("Circle radius must be greater than zero.").optional(),
+  ...OptionalDashedFields,
+});
+const PolygonElementSchema = z.strictObject({
+  ...SharedFigureElementFields,
+  kind: z.literal("polygon"),
+  points: PointReferenceListSchema.min(3, "A polygon must reference at least three points."),
+  filled: z.boolean().optional(),
+});
+const AngleElementSchema = z.strictObject({
+  ...SharedFigureElementFields,
+  kind: z.literal("angle"),
+  points: z.tuple([
+    FigurePointReferenceSchema,
+    FigurePointReferenceSchema,
+    FigurePointReferenceSchema,
+  ]),
+  ...OptionalLabelFields,
+  marks: z.number().int().min(1, "Angle marks must be between one and three.").max(3, "Angle marks must be between one and three.").optional(),
+});
+const RightAngleElementSchema = z.strictObject({
+  ...SharedFigureElementFields,
+  kind: z.literal("rightAngle"),
+  points: z.tuple([
+    FigurePointReferenceSchema,
+    FigurePointReferenceSchema,
+    FigurePointReferenceSchema,
+  ]),
+});
+const ParallelMarksElementSchema = z.strictObject({
+  ...SharedFigureElementFields,
+  kind: z.literal("parallelMarks"),
+  segments: z.array(LocalIdSchema).min(2, "Parallel marks must reference at least two segments."),
+  count: z.number().int().min(1, "Parallel mark count must be between one and three.").max(3, "Parallel mark count must be between one and three.").optional(),
+});
+const LengthLabelElementSchema = z.strictObject({
+  ...SharedFigureElementFields,
+  kind: z.literal("lengthLabel"),
+  points: z.tuple([FigurePointReferenceSchema, FigurePointReferenceSchema]),
+  text: LengthLabelTextSchema,
+});
+const FunctionGraphElementSchema = z.strictObject({
+  ...SharedFigureElementFields,
+  kind: z.literal("functionGraph"),
+  expr: z.string().min(1, "Graph expression must not be empty."),
+  domain: z.tuple([z.number(), z.number()]).optional(),
+  ...OptionalLabelFields,
+  ...OptionalDashedFields,
+});
+const SliderElementSchema = z.strictObject({
+  ...SharedFigureElementFields,
+  kind: z.literal("slider"),
+  at: CoordinateSchema,
+  min: z.number(),
+  max: z.number(),
+  step: z.number().positive("Slider step must be greater than zero."),
+  value: z.number(),
+  label: FigurePlainTextSchema.min(1, "Slider label must not be empty."),
+});
+const TextElementSchema = z.strictObject({
+  ...SharedFigureElementFields,
+  kind: z.literal("text"),
+  at: CoordinateSchema,
+  text: FigureAnnotationTextSchema,
+});
+
+const FigureElementDiscriminatedSchema = z.discriminatedUnion("kind", [
+  PointElementSchema,
+  PointOnElementSchema,
+  SegmentElementSchema,
+  LineElementSchema,
+  CircleElementSchema,
+  PolygonElementSchema,
+  AngleElementSchema,
+  RightAngleElementSchema,
+  ParallelMarksElementSchema,
+  LengthLabelElementSchema,
+  FunctionGraphElementSchema,
+  SliderElementSchema,
+  TextElementSchema,
+]);
+
+export const FigureElementSchema = FigureElementDiscriminatedSchema.superRefine((element, context) => {
+  if (element.kind === "circle") {
+    if ((element.through === undefined) === (element.radius === undefined)) {
+      context.addIssue({
+        code: "custom",
+        path: ["radius"],
+        message: "A circle must have exactly one of through or radius.",
+      });
+    }
+  }
+  if (element.kind === "slider") {
+    if (element.min >= element.max) {
+      context.addIssue({
+        code: "custom",
+        path: ["max"],
+        message: "Slider minimum must be less than its maximum.",
+      });
+    }
+    if (element.value < element.min || element.value > element.max) {
+      context.addIssue({
+        code: "custom",
+        path: ["value"],
+        message: "Slider value must be within its minimum and maximum, inclusive.",
+      });
+    }
+    if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(element.id) || element.id === "x" || element.id === "sqrt") {
+      context.addIssue({
+        code: "custom",
+        path: ["id"],
+        message: 'Slider ID must use letters, digits and underscores, and cannot be "x" or "sqrt".',
+      });
+    }
+  }
+  if (
+    element.kind === "functionGraph" &&
+    element.domain !== undefined &&
+    element.domain[0] >= element.domain[1]
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["domain"],
+      message: "Graph domain minimum must be less than its maximum.",
+    });
+  }
+});
 
 export const FigureSchema = z.strictObject({
   boundingBox: z.tuple([z.number(), z.number(), z.number(), z.number()]),
@@ -245,6 +411,21 @@ export const FigureSchema = z.strictObject({
   alt: z.string().min(1),
   caption: z.string().optional(),
   elements: z.array(FigureElementSchema),
+}).superRefine(({ boundingBox }, context) => {
+  if (boundingBox[0] >= boundingBox[2]) {
+    context.addIssue({
+      code: "custom",
+      path: ["boundingBox"],
+      message: "Bounding box must have positive width (x minimum must be less than x maximum).",
+    });
+  }
+  if (boundingBox[3] >= boundingBox[1]) {
+    context.addIssue({
+      code: "custom",
+      path: ["boundingBox"],
+      message: "Bounding box must have positive height (y minimum must be less than y maximum).",
+    });
+  }
 });
 
 export const ExerciseStatementSchema = z.strictObject({

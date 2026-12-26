@@ -21,6 +21,7 @@ import {
   type Skill,
 } from "./schemas.ts";
 import {
+  figureSchemaFix,
   hashContent,
   validateCoursePackWithDiagnostics,
   type StructuredValidationError,
@@ -681,6 +682,7 @@ function schemaFix(message: string): string {
   if (/unrecognized key.*replacedBy/i.test(message)) {
     return "remove replacedBy; it is allowed only on a retired skill.";
   }
+  if (/unrecognized key/i.test(message)) return "remove the undocumented field.";
   if (/expected array/i.test(message)) return "provide an array with the required items.";
   if (/expected number/i.test(message)) return "use a positive integer.";
   if (/expected string/i.test(message)) return "provide a non-empty string.";
@@ -693,16 +695,51 @@ function reportSchemaIssues(
   file: string,
   id: string | undefined,
   issues: readonly { path: PropertyKey[]; message: string }[],
+  rawValue?: unknown,
 ): void {
   for (const issue of issues) {
+    const figure = rawValue !== null && typeof rawValue === "object" && "figure" in rawValue
+      ? rawValue.figure
+      : undefined;
+    const elements = figure !== null && typeof figure === "object" && "elements" in figure
+      ? figure.elements
+      : undefined;
+    const elementIndex = issue.path[0] === "figure" &&
+      issue.path[1] === "elements" &&
+      typeof issue.path[2] === "number"
+      ? issue.path[2]
+      : undefined;
+    const element = elementIndex !== undefined && Array.isArray(elements)
+      ? elements[elementIndex]
+      : undefined;
+    const elementId = objectId(element);
+    const elementFieldPath = elementIndex === undefined
+      ? undefined
+      : `figure.elements.${elementId ?? elementIndex}${issue.path.length > 3 ? `.${issue.path.slice(3).map(String).join(".")}` : ""}`;
+    const field = elementFieldPath ??
+      (issue.path[0] === "figure"
+        ? issue.path.length === 1 ? "figure" : `figure.${pathText(issue.path.slice(1))}` :
+        issue.path.length === 0 ? "schema" : pathText(issue.path));
+    const fieldName = elementFieldPath ? String(issue.path.at(-1) ?? "element") : field;
+    const message = elementId && id
+      ? `Exercise "${id}" figure element "${elementId}" field "${fieldName}": ${issue.message}`
+      : issue.message;
     addIssue(
       errors,
       diagnostics,
       {
         ...(id ? { entityId: id } : {}),
-        field: issue.path.length === 0 ? "schema" : pathText(issue.path),
-        message: issue.message,
-        fix: schemaFix(issue.message),
+        field,
+        message,
+        fix: issue.path[0] === "figure"
+          ? figureSchemaFix(
+              field,
+              issue.message,
+              element && typeof element === "object" && "kind" in element
+                ? String(element.kind)
+                : undefined,
+            )
+          : schemaFix(issue.message),
       },
       file,
     );
@@ -1121,7 +1158,7 @@ export function validateContentDirectory(directory: string): ContentDirectoryVal
       incompleteExerciseFiles = true;
       const id = objectId(rawExercise);
       markFailed(failedEntities, id, "exercise");
-      reportSchemaIssues(errors, diagnostics, file, id, parsed.error.issues);
+      reportSchemaIssues(errors, diagnostics, file, id, parsed.error.issues, rawExercise);
       continue;
     }
     if (!sourceCourseId || file.split("/").length !== 3) {
