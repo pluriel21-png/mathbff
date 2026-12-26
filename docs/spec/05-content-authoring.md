@@ -12,7 +12,7 @@ The local CMS spike in [07](07-implementation-plan.md) tests a small representat
 4. It runs `npm run content:validate` and fixes every error.
 5. It solves each item again from the statement alone, without looking at the expected answer, and reports any difference.
 6. Reviews with the existing agents in `.github/agents/`: Pedagogical Math Teacher, Learning & Memory Reviewer, Struggling Math Student.
-7. The owner checks in `npm run content:preview` (runs the player in a browser on the working files, drafts included, with a preview-only switch for easy, intermediate and expert).
+7. The owner checks in `npm run content:preview` (runs the player in a browser on the working files, drafts included, with a preview-only switch for easy, intermediate and expert; **Proposal:** in expert, a second switch shows either the whole exercise or one question at a time).
 8. Only the owner changes `draft` to `published`.
 9. Commit and merge; CI publishes.
 

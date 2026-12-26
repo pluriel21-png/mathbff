@@ -378,6 +378,15 @@ afterEach(() => {
 });
 
 describe("content validation CLI", () => {
+  // Re-enable in M0-CMS task 8
+  it.skip("exposes the specified content:pack authoring command", () => {
+    const packageJson = JSON.parse(
+      readFileSync(path.join(repositoryRoot, "package.json"), "utf8"),
+    ) as { scripts?: Record<string, string> };
+
+    expect(packageJson.scripts).toHaveProperty("content:pack");
+  });
+
   it("validates the committed illustrative fixture through Node", () => {
     const result = runCli(fixturePath);
 

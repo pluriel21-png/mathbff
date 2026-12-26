@@ -6,9 +6,13 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --strictPort",
     "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "content:preview": "node scripts/content-preview.mjs"
   },
   "dependencies": {
+    "@mathbff/content": "^0.0.0",
+    "@mathbff/domain": "^0.0.0",
+    "katex": "0.19.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   }

@@ -8,7 +8,7 @@ export default defineConfig({
   ...(process.env.CI ? { workers: 1 } : {}),
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: "http://127.0.0.1:5174",
     trace: "on-first-retry",
   },
   projects: [
@@ -21,9 +21,17 @@ export default defineConfig({
       use: { ...devices["Desktop Safari"] },
     },
   ],
-  webServer: {
-    command: "npm run dev --workspace @mathbff/app",
-    url: "http://127.0.0.1:5173",
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: "npm run dev --workspace @mathbff/app -- --port 5174",
+      url: "http://127.0.0.1:5174",
+      reuseExistingServer: false,
+    },
+    {
+      command:
+        "npm run content:preview -- packages/content/fixtures/thales",
+      url: "http://127.0.0.1:5173",
+      reuseExistingServer: false,
+    },
+  ],
 });

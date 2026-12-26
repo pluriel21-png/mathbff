@@ -1601,14 +1601,22 @@ export function validateContentDirectory(directory: string): ContentDirectoryVal
     diagnostics,
   );
 
-  const uniqueErrors = [...new Set(errors)];
+  const uniqueErrors: string[] = [];
+  const uniqueDiagnostics: StructuredValidationError[] = [];
+  const seenErrors = new Set<string>();
+  errors.forEach((error, index) => {
+    if (seenErrors.has(error)) return;
+    seenErrors.add(error);
+    uniqueErrors.push(error);
+    uniqueDiagnostics.push(diagnostics[index]!);
+  });
   const validation = result(uniqueErrors);
-  if (!validation.valid) return { ...validation, notices, diagnostics };
+  if (!validation.valid) return { ...validation, notices, diagnostics: uniqueDiagnostics };
 
   return {
     ...validation,
     notices,
-    diagnostics,
+    diagnostics: uniqueDiagnostics,
     content: {
       courses,
       skills: locatedSkills.map(({ skill }) => skill),

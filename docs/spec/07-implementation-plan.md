@@ -10,7 +10,7 @@ Prove the file-based authoring workflow with a small illustrative guided exercis
 
 - [ ] Use Copilot Free in VS Code to draft or revise an illustrative content file; the owner reviews it. Do not send learner progress or personal details to the agent.
 - [ ] Validate the slice's schema, references, IDs and version changes. Show actionable errors for a broken reference and for changing a simulated published item without increasing its version.
-- [ ] Preview the fixture locally in easy, intermediate and expert presentations, with card placement, « Vérifier », hints and solution. No rating or scheduling. A content edit is visible after validation without editing application code.
+- [ ] Preview the fixture locally in easy, intermediate and expert presentations, with card placement, « Vérifier », hints and solution. No rating or scheduling. A content edit is visible after validation without editing application code. Cards are placed by click and keyboard; drag and drop comes with M2 (owner decision).
 - [ ] Preview every v1 figure element type. Propose the fields that [03](03-content-model.md) does not yet define and get the owner's approval before implementing them.
 - [ ] Preview an equation, a graph and a geometry figure. After setup, confirm that rendering works with the network disconnected and without executing code from content.
 - [ ] Simulate owner approval using local fixtures, build a local-only test pack, revise the content with a version increase and build a distinguishable revised pack preserving content identity. Use fixtures that satisfy the applicable publication rules. Use a fixture catalog, never `content/catalog.json`.

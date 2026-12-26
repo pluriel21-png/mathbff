@@ -291,6 +291,40 @@ it("does not report references to an invalid course as missing", () => {
   expect(errors).not.toMatch(/catalog\.json.*3e-maths.*published catalog item is missing/i);
 });
 
+it("keeps structured diagnostics one-to-one when a shared-skill issue repeats across course packs", () => {
+  const { root } = makeContentDirectory();
+  const secondCourse = {
+    ...course,
+    id: "1re-maths",
+    topics: [{ id: "thales-advanced", title: "Thalès approfondi" }],
+  };
+  const sharedSkill = {
+    ...skill,
+    version: 2,
+    courseIds: ["3e-maths", "1re-maths", "1re-maths"],
+    topicIds: ["thales", "thales-advanced"],
+  };
+  writeFileSync(
+    path.join(root, "courses.json"),
+    JSON.stringify([course, secondCourse]),
+  );
+  writeFileSync(
+    path.join(root, "skills", "3e-maths.json"),
+    JSON.stringify([sharedSkill]),
+  );
+  writeFileSync(path.join(root, "skills", "1re-maths.json"), JSON.stringify([]));
+  updateCatalog(root, sharedSkill.id, sharedSkill);
+
+  const result = validateContentDirectory(root);
+
+  expect(result.errors).toHaveLength(result.diagnostics.length);
+  expect(
+    result.diagnostics.filter((diagnostic) =>
+      diagnostic.message.includes('has duplicate course ID "1re-maths"'),
+    ),
+  ).toHaveLength(1);
+});
+
 it("reports the accept field and card-specific fix for an exercise ID containing version", () => {
   const { root, exercises } = makeContentDirectory();
   const malformed: Record<string, unknown> = {
