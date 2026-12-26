@@ -569,6 +569,16 @@ function validateFigure(
     switch (element.kind) {
       case "pointOn":
         reference(element, "on", element.on, ["segment", "line"]);
+        if (
+          earlierKinds.get(element.on) === "segment" &&
+          (element.ratio < 0 || element.ratio > 1)
+        ) {
+          report(
+            `${element.id}.ratio`,
+            `"${element.id}" field "ratio" must be between 0 and 1 inclusive when it references a segment.`,
+            "set ratio to a value from 0 to 1 inclusive to keep the point on the segment.",
+          );
+        }
         break;
       case "segment":
       case "line":

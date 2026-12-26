@@ -12,10 +12,14 @@ type FixtureElement = {
   segments?: string[];
   on?: string;
   ratio?: number;
+  center?: string;
+  through?: string;
+  radius?: number;
   expr?: string;
   domain?: [number, number];
   min?: number;
   max?: number;
+  text?: string;
 };
 
 type FigureFixture = {
@@ -97,14 +101,25 @@ describe("all-kinds figure fixture geometry", () => {
   });
 
   it("marks an angle and a true right angle using non-collinear points", () => {
-    expect(element("angle").points).toEqual(["C", "B", "A"]);
-    expect(element("right-angle").points).toEqual(element("angle").points);
+    expect(element("angle").points).toEqual(["N", "M", "L"]);
+    expect(element("right-angle").points).toEqual(["C", "B", "A"]);
 
-    const [first, vertex, last] = anglePointIds("angle");
+    const [first, vertex, last] = anglePointIds("right-angle");
     const firstRay: [number, number] = [point(first)[0] - point(vertex)[0], point(first)[1] - point(vertex)[1]];
     const lastRay: [number, number] = [point(last)[0] - point(vertex)[0], point(last)[1] - point(vertex)[1]];
     expect(cross(firstRay, lastRay)).not.toBe(0);
     expect(firstRay[0] * lastRay[0] + firstRay[1] * lastRay[1]).toBe(0);
+
+    const [angleFirst, angleVertex, angleLast] = anglePointIds("angle");
+    const angleFirstRay: [number, number] = [
+      point(angleFirst)[0] - point(angleVertex)[0],
+      point(angleFirst)[1] - point(angleVertex)[1],
+    ];
+    const angleLastRay: [number, number] = [
+      point(angleLast)[0] - point(angleVertex)[0],
+      point(angleLast)[1] - point(angleVertex)[1],
+    ];
+    expect(cross(angleFirstRay, angleLastRay)).not.toBe(0);
   });
 
   it("marks two distinct, parallel segments on different lines", () => {
@@ -133,8 +148,19 @@ describe("all-kinds figure fixture geometry", () => {
       segment.start[0] + segment.direction[0] * pointOn.ratio!,
       segment.start[1] + segment.direction[1] * pointOn.ratio!,
     ];
-    expect(position).toEqual([2, 0]);
+    expect(position).toEqual([-8, -6]);
     expectWithinBoundingBox(position);
+  });
+
+  it("labels a two-unit segment as 2 cm", () => {
+    const length = element("length");
+    const segment = segmentGeometry("ST");
+    const measuredLength = Math.hypot(segment.direction[0], segment.direction[1]);
+
+    expect(length.text).toBe("2 cm");
+    expect(length.points).toEqual(["S", "T"]);
+    expect(segment.direction).toEqual([0, -2]);
+    expect(measuredLength).toBe(2);
   });
 
   it("keeps the complete graph and slider range inside the bounding box", () => {
@@ -160,5 +186,53 @@ describe("all-kinds figure fixture geometry", () => {
     }
 
     expect(yMin).toBeLessThan(yMax);
+  });
+
+  it("separates the geometry, graph, circles and slider into readable regions", () => {
+    const graph = element("graph");
+    const slider = element("t");
+    const geometryMaxX = Math.max(...["A", "B", "C", "E", "F"].map((id) => point(id)[0]));
+    const geometryMinX = Math.min(...["A", "B", "C", "E", "F"].map((id) => point(id)[0]));
+    const [graphMinX, graphMaxX] = graph.domain!;
+    const [, , xMax] = fixture.figure.boundingBox;
+    const sliderTrackStart = slider.at!;
+    const sliderTrackEndX =
+      sliderTrackStart[0] + (xMax - fixture.figure.boundingBox[0]) * 0.2;
+    const line = elements.find((candidate) => candidate.kind === "line")!;
+    const lineStartX = point(line.points![0]!)[0];
+    const lineEndX = point(line.points![1]!)[0];
+    const circleThrough = element("circle-through");
+    const circleRadius = element("circle-radius");
+    const throughCenter = point(circleThrough.center!);
+    const throughPoint = point(circleThrough.through!);
+    const circleThroughRadius = Math.hypot(
+      throughPoint[0] - throughCenter[0],
+      throughPoint[1] - throughCenter[1],
+    );
+    const radiusCenter = point(circleRadius.center!);
+    const throughMinX = throughCenter[0] - circleThroughRadius;
+    const [radiusMinX, radiusMinY] = [
+      radiusCenter[0] - circleRadius.radius!,
+      radiusCenter[1] - circleRadius.radius!,
+    ];
+    const graphMinY = Math.min(
+      ...[graphMinX, graphMaxX].flatMap((x) =>
+        [slider.min!, slider.max!].map((t) => evaluateExpression(graph.expr!, { x, t })),
+      ),
+    );
+
+    expect(geometryMaxX).toBeLessThan(graphMinX);
+    expect(lineStartX).toBe(lineEndX);
+    expect(lineStartX).toBeLessThan(geometryMinX);
+    expect(lineStartX).toBeLessThan(graphMinX);
+    expect(throughMinX).toBeGreaterThan(graphMaxX);
+    expect(radiusMinX).toBeGreaterThan(graphMaxX);
+    expect(radiusCenter[1] + circleRadius.radius!).toBeLessThan(throughCenter[1] - circleThroughRadius);
+    expect(sliderTrackStart[0]).toBeGreaterThan(geometryMaxX);
+    expect(sliderTrackStart[1]).toBeLessThan(
+      Math.min(graphMinY, throughCenter[1] - circleThroughRadius, radiusMinY),
+    );
+    expect(sliderTrackEndX).toBe(15.5);
+    expect(sliderTrackEndX).toBeLessThanOrEqual(xMax);
   });
 });

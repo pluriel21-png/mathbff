@@ -11,32 +11,45 @@
     "goal": "Observer la figure."
   },
   "figure": {
-    "boundingBox": [-5, 5, 5, -5],
+    "boundingBox": [-14, 15, 16, -9],
     "keepAspectRatio": true,
     "axes": false,
     "alt": "Points, droites, segments, cercle, polygone et courbe.",
     "caption": "Figure de démonstration.",
     "elements": [
-      { "id": "A", "kind": "point", "at": [0, 0], "label": "A" },
-      { "id": "B", "kind": "point", "at": [4, 0], "label": "B" },
-      { "id": "C", "kind": "point", "at": [4, 3], "label": "C" },
+      { "id": "A", "kind": "point", "at": [-11, -6], "label": "A" },
+      { "id": "B", "kind": "point", "at": [-1, -6], "label": "B" },
+      { "id": "C", "kind": "point", "at": [-1, -1], "label": "C" },
       { "id": "AB", "kind": "segment", "points": ["A", "B"] },
-      { "id": "AC", "kind": "line", "points": ["A", "C"] },
-      { "id": "D", "kind": "pointOn", "on": "AB", "ratio": 0.5, "label": "D" },
+      { "id": "U", "kind": "point", "at": [-12.5, -2], "label": "U" },
+      { "id": "V", "kind": "point", "at": [-12.5, 3], "label": "V" },
+      { "id": "UV", "kind": "line", "points": ["U", "V"] },
+      { "id": "D", "kind": "pointOn", "on": "AB", "ratio": 0.3, "label": "D" },
       { "id": "DB", "kind": "segment", "points": ["D", "B"] },
-      { "id": "E", "kind": "point", "at": [0, 2], "label": "E" },
-      { "id": "F", "kind": "point", "at": [4, 2], "label": "F" },
+      { "id": "E", "kind": "point", "at": [-11, -8], "label": "E" },
+      { "id": "F", "kind": "point", "at": [-1, -8], "label": "F" },
       { "id": "EF", "kind": "segment", "points": ["E", "F"] },
-      { "id": "circle-through", "kind": "circle", "center": "A", "through": "B" },
-      { "id": "circle-radius", "kind": "circle", "center": "B", "radius": 1 },
+      { "id": "O", "kind": "point", "at": [14, 11.5] },
+      { "id": "P", "kind": "point", "at": [15.2, 11.5] },
+      { "id": "circle-through", "kind": "circle", "center": "O", "through": "P" },
+      { "id": "Q", "kind": "point", "at": [14, -2], "label": "Q" },
+      { "id": "circle-radius", "kind": "circle", "center": "Q", "radius": 1.2 },
       { "id": "triangle", "kind": "polygon", "points": ["A", "B", "C"], "filled": true },
-      { "id": "angle", "kind": "angle", "points": ["C", "B", "A"], "label": "α", "marks": 1 },
+      { "id": "L", "kind": "point", "at": [2, -0.5] },
+      { "id": "M", "kind": "point", "at": [4, -2] },
+      { "id": "N", "kind": "point", "at": [3.5, 0.5] },
+      { "id": "ML", "kind": "segment", "points": ["M", "L"] },
+      { "id": "MN", "kind": "segment", "points": ["M", "N"] },
+      { "id": "angle", "kind": "angle", "points": ["N", "M", "L"], "label": "α", "marks": 1 },
       { "id": "right-angle", "kind": "rightAngle", "points": ["C", "B", "A"] },
       { "id": "parallel", "kind": "parallelMarks", "segments": ["AB", "EF"], "count": 1 },
-      { "id": "length", "kind": "lengthLabel", "points": ["A", "D"], "text": "2 cm" },
-      { "id": "t", "kind": "slider", "at": [0, 0], "min": -2, "max": 2, "step": 0.1, "value": 0, "label": "t" },
-      { "id": "graph", "kind": "functionGraph", "expr": "x + t", "domain": [-3, 3], "label": "f" },
-      { "id": "text", "kind": "text", "at": [0, 4], "text": "Thalès" }
+      { "id": "S", "kind": "point", "at": [2, 9] },
+      { "id": "T", "kind": "point", "at": [2, 7] },
+      { "id": "ST", "kind": "segment", "points": ["S", "T"] },
+      { "id": "length", "kind": "lengthLabel", "points": ["S", "T"], "text": "2 cm" },
+      { "id": "t", "kind": "slider", "at": [9.5, -7.7], "min": -2, "max": 2, "step": 0.1, "value": 0, "label": "t" },
+      { "id": "graph", "kind": "functionGraph", "expr": "x + t", "domain": [7, 12], "label": "f" },
+      { "id": "text", "kind": "text", "at": [-10, 13], "text": "Thalès" }
     ]
   },
   "stages": [
@@ -63,5 +76,5 @@
       ]
     }
   ],
-  "solution": ["Cette figure réunit les treize types d’élément." ]
+  "solution": ["Cette figure réunit les treize types d’élément."]
 }

@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { InMemoryContentRepository } from "@mathbff/content";
+import { InMemoryContentRepository } from "@mathbff/content/content-repository";
 import type { RandomSource } from "@mathbff/domain";
 import loadResult from "virtual:mathbff-content-preview";
 import AuthorPreview from "./AuthorPreview";

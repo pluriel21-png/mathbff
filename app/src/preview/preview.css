@@ -323,37 +323,112 @@ button:disabled {
   font-size: 14px;
 }
 
-.figure-placeholder {
+.figure-renderer {
   margin: 18px 0 0;
-  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+
+.figure-board {
+  width: 100%;
+  height: 320px;
+  min-height: 240px;
   border-radius: 10px;
   background: var(--green-pale);
-  padding: 16px;
-  text-align: center;
+  overflow: hidden;
 }
 
-.figure-placeholder-mark {
-  display: block;
-  color: var(--terracotta);
-  font-size: 26px;
-}
-
-.figure-placeholder-title {
-  margin: 4px 0 8px;
-  font-weight: 800;
-}
-
-.figure-alt,
-.figure-placeholder figcaption {
-  margin: 7px 0 0;
+.figure-description,
+.figure-caption {
+  margin: 8px 0 0;
   color: var(--text);
   font-size: 12px;
   text-align: left;
 }
 
-.figure-placeholder figcaption {
+.figure-caption {
   color: var(--muted);
   font-style: italic;
+}
+
+.figure-controls {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.figure-controls legend {
+  padding: 0 4px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.figure-slider-control {
+  display: grid;
+  gap: 4px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.figure-slider-control input {
+  width: 100%;
+  accent-color: var(--green);
+}
+
+.figure-point-controls > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.figure-point-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.figure-direction-buttons {
+  display: flex;
+  gap: 5px;
+}
+
+.figure-direction-button {
+  width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.figure-direction-button:focus-visible {
+  outline: 3px solid var(--terracotta);
+  outline-offset: 2px;
+}
+
+.figure-error {
+  margin: 8px 0;
+  border-left: 4px solid var(--terracotta);
+  border-radius: 6px;
+  background: var(--terracotta-light);
+  padding: 9px 12px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.figure-live {
+  min-height: 1.4em;
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .player-panel > .eyebrow,

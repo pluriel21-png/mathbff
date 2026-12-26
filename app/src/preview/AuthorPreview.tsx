@@ -20,7 +20,7 @@ import type {
 import type { ContentListItem, GuidedSlotsExercise } from "@mathbff/content";
 import type { PreviewLoadResult } from "@mathbff/content/preview";
 import type { ContentRepository } from "@mathbff/domain";
-import FigurePlaceholder from "./FigurePlaceholder";
+import FigureRenderer from "./FigureRenderer";
 import RichText from "./RichText";
 
 type AuthorPreviewProps = {
@@ -177,7 +177,9 @@ function ValidationErrors({ result }: { result: PreviewLoadResult }) {
 }
 
 function FigureView({ exercise }: { exercise: GuidedSlotsExercise }) {
-  return exercise.figure ? <FigurePlaceholder figure={exercise.figure} /> : null;
+  return exercise.figure
+    ? <FigureRenderer key={exercise.id} figure={exercise.figure} />
+    : null;
 }
 
 function ExerciseStatement({ exercise }: { exercise: GuidedSlotsExercise }) {

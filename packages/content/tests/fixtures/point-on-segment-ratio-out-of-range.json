@@ -1,0 +1,4 @@
+[
+  { "id": "before-segment", "kind": "pointOn", "on": "AB", "ratio": -0.01 },
+  { "id": "after-segment", "kind": "pointOn", "on": "AB", "ratio": 1.01 }
+]

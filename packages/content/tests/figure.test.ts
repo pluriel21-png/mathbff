@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { FigureSchema } from "../src/schemas.js";
 import { validateCoursePackWithDiagnostics } from "../src/validator.js";
+import outOfRangeSegmentPoints from "./fixtures/point-on-segment-ratio-out-of-range.json";
 
 const elements = [
   { id: "A", kind: "point", at: [-2, 1], label: "A" },
@@ -303,6 +304,45 @@ describe("figure reference and graph validation", () => {
       message: expect.stringMatching(/segment.*line/i),
       fix: expect.any(String),
     }));
+  });
+
+  it.each(outOfRangeSegmentPoints)(
+    "rejects pointOn element $id outside its segment with an actionable fix",
+    (pointOn) => {
+      const result = diagnosticFor(addElement(pointOn));
+
+      expect(result.result.valid).toBe(false);
+      expect(result.diagnostics).toContainEqual(expect.objectContaining({
+        entityId: "exercise-figure-test",
+        field: `figure.elements.${pointOn.id}.ratio`,
+        message: expect.stringMatching(/ratio.*between 0 and 1/i),
+        fix: expect.stringMatching(/ratio.*0.*1.*inclusive/i),
+      }));
+    },
+  );
+
+  it.each([
+    ["first endpoint", 0],
+    ["second endpoint", 1],
+  ])("accepts a pointOn ratio at the %s of a segment", (_name, ratio) => {
+    expect(diagnosticFor(addElement({
+      id: "endpoint-point-on",
+      kind: "pointOn",
+      on: "AB",
+      ratio,
+    })).result.valid).toBe(true);
+  });
+
+  it.each([
+    ["before the first point", -2],
+    ["after the second point", 3],
+  ])("accepts a pointOn ratio %s its endpoints on a line", (_name, ratio) => {
+    expect(diagnosticFor(addElement({
+      id: "unbounded-point-on",
+      kind: "pointOn",
+      on: "AC",
+      ratio,
+    })).result.valid).toBe(true);
   });
 
   it("requires parallelMarks.segments to reference segments", () => {
