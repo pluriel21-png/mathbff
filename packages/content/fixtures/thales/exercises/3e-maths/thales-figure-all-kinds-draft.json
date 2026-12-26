@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "type": "guided-slots",
   "id": "thales-figure-all-kinds-draft",
-  "version": 1,
+  "version": 2,
   "status": "draft",
   "statement": {
     "title": "Figure de démonstration",
@@ -42,7 +42,6 @@
       { "id": "MN", "kind": "segment", "points": ["M", "N"] },
       { "id": "angle", "kind": "angle", "points": ["N", "M", "L"], "label": "α", "marks": 1 },
       { "id": "right-angle", "kind": "rightAngle", "points": ["C", "B", "A"] },
-      { "id": "parallel", "kind": "parallelMarks", "segments": ["AB", "EF"], "count": 1 },
       { "id": "S", "kind": "point", "at": [2, 9] },
       { "id": "T", "kind": "point", "at": [2, 7] },
       { "id": "ST", "kind": "segment", "points": ["S", "T"] },
@@ -58,7 +57,7 @@
       "skillId": "thales-recognise",
       "title": "Observer la figure",
       "description": "Repère les différents objets représentés.",
-      "solution": ["La figure contient les treize types d’élément disponibles."],
+      "solution": ["La figure contient les douze types d’élément disponibles."],
       "slots": [
         {
           "id": "observation",
@@ -76,5 +75,5 @@
       ]
     }
   ],
-  "solution": ["Cette figure réunit les treize types d’élément."]
+  "solution": ["Cette figure réunit les douze types d’élément."]
 }

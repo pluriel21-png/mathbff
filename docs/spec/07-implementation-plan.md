@@ -66,6 +66,8 @@ A near-empty Tauri app.
 - [ ] CI publishes signed packs; the app installs them atomically.
 - [ ] Tests: offline, incomplete deployment, mismatched index/signature, bad signature or hash, stale index, higher-sequence rollback, too-new `minAppVersion`, interrupted download or installation, retired skill.
 
+Open, ask the owner before M5: packs are not self-contained, so how does a student get a prerequisite, or a second practice item, that belongs to a course they do not have?
+
 ## M6. Flashcards and interactive figures
 
 - [ ] Both types play, check, rate and are validated.

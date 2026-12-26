@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "type": "guided-slots",
   "id": "thales-missing-length-1",
-  "version": 1,
+  "version": 2,
   "status": "published",
   "statement": {
     "title": "Une longueur à retrouver",
@@ -26,7 +26,6 @@
       { "id": "D", "kind": "pointOn", "on": "AB", "ratio": 0.6667, "label": "D", "draggable": false },
       { "id": "E", "kind": "pointOn", "on": "AC", "ratio": 0.6667, "label": "E", "draggable": false },
       { "id": "DE", "kind": "segment", "points": ["D", "E"] },
-      { "id": "par", "kind": "parallelMarks", "segments": ["DE", "BC"] },
       { "id": "mAD", "kind": "lengthLabel", "points": ["A", "D"], "text": "4 cm" },
       { "id": "mDB", "kind": "lengthLabel", "points": ["D", "B"], "text": "2 cm" },
       { "id": "mAE", "kind": "lengthLabel", "points": ["A", "E"], "text": "6 cm" },

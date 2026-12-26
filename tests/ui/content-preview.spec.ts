@@ -405,7 +405,7 @@ test("keeps KaTeX and card placement usable after the browser goes offline", asy
   expect(externalRequests).toEqual([]);
 });
 
-test("previews every figure element kind and an equation offline under the strict CSP", async ({
+test("previews every supported figure element kind and an equation offline under the strict CSP", async ({
   page,
 }) => {
   const externalRequests = trackExternalRequests(page);
@@ -413,17 +413,9 @@ test("previews every figure element kind and an equation offline under the stric
   const preview = await createTemporaryPreviewServer((fixture) => {
     fixture.statement.text = "La courbe représente $x^2 + 1$.";
   });
-  let withoutParallelMarksPreview: TemporaryPreviewServer | undefined;
 
   try {
-    withoutParallelMarksPreview = await createTemporaryPreviewServer((fixture) => {
-      fixture.statement.text = "La courbe représente $x^2 + 1$.";
-      fixture.figure.elements = fixture.figure.elements.filter(
-        (element) => element.kind !== "parallelMarks",
-      );
-    });
-
-    await page.goto(`http://127.0.0.1:${preview.port}/preview.html`);
+    const response = await page.goto(`http://127.0.0.1:${preview.port}/preview.html`);
     await expect(page.getByRole("heading", { name: "Aperçu auteur" })).toBeVisible();
     await page
       .getByRole("button", { name: /thales-figure-all-kinds-draft/ })
@@ -451,30 +443,13 @@ test("previews every figure element kind and an equation offline under the stric
     await expect(figure.getByText("Figure de démonstration.", { exact: true })).toBeVisible();
     await expect(page.getByRole("slider", { name: "t" })).toBeVisible();
 
-    const withoutParallelMarksResponse = await page.goto(
-      `http://127.0.0.1:${withoutParallelMarksPreview.port}/preview.html`,
-    );
-    await expect(page.getByRole("heading", { name: "Aperçu auteur" })).toBeVisible();
-    await page
-      .getByRole("button", { name: /thales-figure-all-kinds-draft/ })
-      .click();
-    const withoutParallelMarksFigure = page.getByRole("figure", {
-      name: "Points, droites, segments, cercle, polygone et courbe.",
-    });
-    await expect(withoutParallelMarksFigure).toBeVisible();
-    const withoutParallelMarksBoard = await readFigureRenderSignature(
-      withoutParallelMarksFigure.locator(".figure-board svg"),
-    );
-    expect(withoutParallelMarksBoard).toEqual(board);
-
     await page.context().setOffline(true);
-    await expect(withoutParallelMarksFigure.locator(".figure-board svg")).toBeVisible();
+    await expect(figure.locator(".figure-board svg")).toBeVisible();
     await expect(page.locator(".preview-main .katex").first()).toBeVisible();
-    await expectStrictPreviewPolicy(page, withoutParallelMarksResponse);
+    await expectStrictPreviewPolicy(page, response);
     expect(externalRequests).toEqual([]);
   } finally {
     await preview.close();
-    await withoutParallelMarksPreview?.close();
   }
 });
 

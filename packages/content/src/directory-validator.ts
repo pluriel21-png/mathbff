@@ -353,6 +353,43 @@ function historicalRecordField(record: unknown, source: string, field: string): 
   return directStringField(source, field);
 }
 
+function withoutLegacyParallelMarks(input: unknown): unknown {
+  if (
+    input === null ||
+    typeof input !== "object" ||
+    Array.isArray(input) ||
+    !("figure" in input)
+  ) return input;
+  const figure = input.figure;
+  if (
+    figure === null ||
+    typeof figure !== "object" ||
+    Array.isArray(figure) ||
+    !("elements" in figure)
+  ) return input;
+  const elements = figure.elements;
+  if (!Array.isArray(elements) || !elements.some(
+    (element: unknown) =>
+      element !== null &&
+      typeof element === "object" &&
+      "kind" in element &&
+      element.kind === "parallelMarks",
+  )) return input;
+  return {
+    ...input,
+    figure: {
+      ...figure,
+      elements: elements.filter(
+        (element: unknown) =>
+          element === null ||
+          typeof element !== "object" ||
+          !("kind" in element) ||
+          element.kind !== "parallelMarks",
+      ),
+    },
+  };
+}
+
 function warnUnreadableHistoryFile(notices: string[], file: string, blobId: string): void {
   notices.push(
     `Committed content file "${file}" at blob ${blobId.slice(0, 12)} cannot be read using the current format; IDs found in it are still checked.`,
@@ -495,7 +532,15 @@ function readContentHistory(
       if (kind === "exercise" && !GuidedSlotsExerciseSchema.safeParse(input).success) {
         fileSchemaValid = false;
       }
-      if (!fileSchemaValid) {
+      if (!fileSchemaValid && readableJson && kind === "exercise") {
+        const compatibleInput = withoutLegacyParallelMarks(input);
+        if (compatibleInput !== input) {
+          fileSchemaValid = GuidedSlotsExerciseSchema.safeParse(compatibleInput).success;
+        }
+      }
+      if (
+        !fileSchemaValid
+      ) {
         const warningKey = `${file}:${blobId}`;
         if (!warned.has(warningKey)) {
           warned.add(warningKey);

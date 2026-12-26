@@ -131,6 +131,50 @@ describe("local content pack builder", () => {
     expect(outputFiles(outputDirectory)).toEqual(["course-3e-maths-1.json"]);
   });
 
+  it("reports a legacy figure kind and can rebuild after deleting the old local test pack", () => {
+    const { contentDirectory, outputDirectory } = makeFixture();
+    expect(runPack(contentDirectory, outputDirectory).status).toBe(0);
+    const previousPackPath = path.join(outputDirectory, "course-3e-maths-1.json");
+    const previousPack = readJson<JsonObject>(previousPackPath);
+    const previousExercise = (previousPack.exercises as JsonObject[]).find(
+      (exercise) => exercise.id === "thales-missing-length-1",
+    )!;
+    const figure = previousExercise.figure as JsonObject;
+    const elements = figure.elements as JsonObject[];
+    elements.push({
+      id: "old-parallel",
+      kind: "parallelMarks",
+      segments: ["DE", "BC"],
+    });
+    writeJson(previousPackPath, previousPack);
+    const previousContent = { ...previousPack };
+    delete previousContent.version;
+    const catalog = readJson<JsonObject>(catalogFile(contentDirectory));
+    const packEntry = (catalog.packs as JsonObject[])[0]!;
+    packEntry.contentHash = hashContent(previousContent);
+    writeJson(catalogFile(contentDirectory), catalog);
+
+    const result = runPack(contentDirectory, outputDirectory);
+    const output = `${result.stdout}\n${result.stderr}`;
+
+    expect(result.status).toBe(1);
+    expect(output).toMatch(
+      /previous local test pack.*built with the removed figure kind.*parallelMarks.*delete that file and run content:pack again/i,
+    );
+    expect(output).not.toMatch(/TypeError|Cannot read properties/i);
+
+    rmSync(previousPackPath);
+    const rebuilt = runPack(contentDirectory, outputDirectory);
+
+    expect(rebuilt.status, `${rebuilt.stdout}\n${rebuilt.stderr}`).toBe(0);
+    expect(
+      readJson<JsonObject>(path.join(outputDirectory, "course-3e-maths-2.json")).version,
+    ).toBe(2);
+    expect(
+      (readJson<JsonObject>(catalogFile(contentDirectory)).packs as JsonObject[])[0],
+    ).toMatchObject({ courseId: "3e-maths", version: 2 });
+  });
+
   it("writes a higher immutable pack for a versioned exercise revision", () => {
     const { contentDirectory, outputDirectory } = makeFixture();
     expect(runPack(contentDirectory, outputDirectory).status).toBe(0);
@@ -163,7 +207,7 @@ describe("local content pack builder", () => {
       (revised.exercises as JsonObject[]).find(
         (item) => item.id === "thales-missing-length-1",
       )?.version,
-    ).toBe(2);
+    ).toBe(3);
     expect((readJson<JsonObject>(catalogFile(contentDirectory)).packs as JsonObject[])[0])
       .toMatchObject({ courseId: "3e-maths", version: 2 });
     expect(
@@ -223,7 +267,7 @@ describe("local content pack builder", () => {
     expect((revised.tombstones as JsonObject[])).toContainEqual({
       schemaVersion: 1,
       id: "thales-missing-length-1",
-      version: 2,
+      version: 3,
       status: "retired",
     });
     expect(readFileSync(oldPackPath, "utf8")).toBe(oldPackBytes);
@@ -231,15 +275,22 @@ describe("local content pack builder", () => {
       (readJson<JsonObject>(catalogFile(contentDirectory)).entries as JsonObject[]).find(
         (entry) => entry.id === "thales-missing-length-1",
       ),
-    ).toMatchObject({ status: "retired", version: 2 });
+    ).toMatchObject({ status: "retired", version: 3 });
     const validation = validateContentDirectory(contentDirectory);
     expect(validation.valid, validation.errors.join("\n")).toBe(true);
   });
 
   it("refuses invalid content before creating a pack or updating its catalog", () => {
     const { contentDirectory, outputDirectory } = makeFixture();
-    const catalogBefore = readFileSync(catalogFile(contentDirectory), "utf8");
     const exercise = readExercise(contentDirectory, "thales-missing-length-1");
+    const catalog = readJson<JsonObject>(catalogFile(contentDirectory));
+    const catalogEntry = (catalog.entries as JsonObject[]).find(
+      (entry) => entry.id === exercise.id,
+    )!;
+    catalogEntry.version = exercise.version;
+    catalogEntry.contentHash = hashContent(exercise);
+    writeJson(catalogFile(contentDirectory), catalog);
+    const catalogBefore = readFileSync(catalogFile(contentDirectory), "utf8");
     const statement = exercise.statement as JsonObject;
     writeExercise(contentDirectory, {
       ...exercise,

@@ -224,7 +224,6 @@ export const FigureElementKindSchema = z.enum([
   "polygon",
   "angle",
   "rightAngle",
-  "parallelMarks",
   "lengthLabel",
   "functionGraph",
   "slider",
@@ -305,12 +304,6 @@ const RightAngleElementSchema = z.strictObject({
     FigurePointReferenceSchema,
   ]),
 });
-const ParallelMarksElementSchema = z.strictObject({
-  ...SharedFigureElementFields,
-  kind: z.literal("parallelMarks"),
-  segments: z.array(LocalIdSchema).min(2, "Parallel marks must reference at least two segments."),
-  count: z.number().int().min(1, "Parallel mark count must be between one and three.").max(3, "Parallel mark count must be between one and three.").optional(),
-});
 const LengthLabelElementSchema = z.strictObject({
   ...SharedFigureElementFields,
   kind: z.literal("lengthLabel"),
@@ -351,12 +344,19 @@ const FigureElementDiscriminatedSchema = z.discriminatedUnion("kind", [
   PolygonElementSchema,
   AngleElementSchema,
   RightAngleElementSchema,
-  ParallelMarksElementSchema,
   LengthLabelElementSchema,
   FunctionGraphElementSchema,
   SliderElementSchema,
   TextElementSchema,
-]);
+], {
+  error: (issue) => {
+    if (issue.input === null || typeof issue.input !== "object") return undefined;
+    if ("kind" in issue.input && issue.input.kind === "parallelMarks") {
+      return 'Figure element kind "parallelMarks" no longer exists; delete this element from the figure.';
+    }
+    return "Choose a supported figure element kind.";
+  },
+});
 
 export const FigureElementSchema = FigureElementDiscriminatedSchema.superRefine((element, context) => {
   if (element.kind === "circle") {

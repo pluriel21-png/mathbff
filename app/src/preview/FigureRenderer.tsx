@@ -415,9 +415,6 @@ function buildBoard(
           }
           break;
         }
-        case "parallelMarks": {
-          break;
-        }
         case "lengthLabel": {
           const [firstId, secondId] = element.points;
           const first = points.get(firstId);

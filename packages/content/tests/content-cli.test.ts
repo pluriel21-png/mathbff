@@ -388,10 +388,47 @@ describe("content validation CLI", () => {
 
   it("validates the committed illustrative fixture through Node", () => {
     const result = runCli(fixturePath);
+    const revisedExercise = readJson<{ version: number }>(
+      path.join(fixturePath, "exercises/3e-maths/thales-missing-length-1.json"),
+    );
 
     expect(result.status).toBe(0);
     expect(result.stdout).toMatch(/Content validation passed/);
     expect(result.stderr).toBe("");
+    expect(revisedExercise.version).toBe(2);
+  });
+
+  it("rejects parallelMarks in a content file with an actionable CLI error", () => {
+    const directory = mkdtempSync(path.join(os.tmpdir(), "mathbff-content-cli-"));
+    temporaryDirectories.push(directory);
+    const contentDirectory = path.join(directory, "content");
+    cpSync(fixturePath, contentDirectory, { recursive: true });
+
+    try {
+      const exercisePath = path.join(
+        contentDirectory,
+        "exercises/3e-maths/thales-figure-all-kinds-draft.json",
+      );
+      const exercise = readJson<Record<string, unknown>>(exercisePath);
+      const figure = exercise.figure as { elements: Array<Record<string, unknown>> };
+      figure.elements.push({
+        id: "obsolete-parallel",
+        kind: "parallelMarks",
+        segments: ["DE", "BC"],
+      });
+      writeJson(exercisePath, exercise);
+
+      const result = runCli(contentDirectory);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(
+        /thales-figure-all-kinds-draft.*figure\.elements\.obsolete-parallel\.kind/i,
+      );
+      expect(result.stderr).toMatch(/parallelMarks.*no longer exists/i);
+      expect(result.stderr).toMatch(/delete this element/i);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 
   it.each([
@@ -552,7 +589,17 @@ describe("content validation CLI", () => {
       );
       const exercise = JSON.parse(readFileSync(sourcePath, "utf8")) as {
         statement: { title: string };
+        id: string;
+        version: number;
       };
+      const catalogPath = path.join(contentDirectory, "catalog.json");
+      const catalog = JSON.parse(readFileSync(catalogPath, "utf8")) as {
+        entries: Array<Record<string, unknown>>;
+      };
+      const entry = catalog.entries.find((item) => item.id === exercise.id)!;
+      entry.version = exercise.version;
+      entry.contentHash = contentHash(exercise);
+      writeJson(catalogPath, catalog);
       exercise.statement.title = "Titre modifié";
       writeFileSync(sourcePath, `${JSON.stringify(exercise, null, 2)}\n`);
 
@@ -565,7 +612,7 @@ describe("content validation CLI", () => {
       expect(result.stderr).toMatch(
         /exercises\/3e-maths\/thales-missing-length-1\.json.*version.*increase/i,
       );
-      expect(result.stderr).toMatch(/increase version to 2|bump.*version/i);
+      expect(result.stderr).toMatch(/increase version to 3|bump.*version/i);
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }
@@ -626,6 +673,65 @@ describe("content validation CLI", () => {
       );
     },
   );
+
+  it("ignores legacy parallelMarks in committed history through the CLI and still protects deletion", () => {
+    const { repository, contentDirectory } = makeGitFixture();
+    const env = temporaryGitEnvironment(repository);
+    const exercisePath = path.join(
+      contentDirectory,
+      "exercises/3e-maths/thales-missing-length-1.json",
+    );
+    const exercise = readJson<
+      Record<string, unknown> & { id: string; version: number; status: string }
+    >(exercisePath);
+    const figure = exercise.figure as { elements: Array<Record<string, unknown>> } | undefined;
+    if (!figure) throw new Error("The published exercise fixture must contain a figure.");
+
+    const legacyExercise = {
+      ...exercise,
+      version: exercise.version + 1,
+      figure: {
+        ...figure,
+        elements: [
+          ...figure.elements,
+          { id: "old-parallel", kind: "parallelMarks", segments: ["DE", "BC"] },
+        ],
+      },
+    };
+    writeJson(exercisePath, legacyExercise);
+    updateCatalogEntry(contentDirectory, legacyExercise);
+    commitFixture(repository, env, "Commit content with the legacy parallelMarks kind");
+
+    const currentExercise = {
+      ...legacyExercise,
+      version: legacyExercise.version + 1,
+      figure: {
+        ...legacyExercise.figure,
+        elements: legacyExercise.figure.elements.filter(
+          (element) => element.id !== "old-parallel",
+        ),
+      },
+    };
+    writeJson(exercisePath, currentExercise);
+    updateCatalogEntry(contentDirectory, currentExercise);
+
+    const validResult = runCli(contentDirectory, { cwd: repository, env });
+
+    expect(validResult.status).toBe(0);
+    expect(validResult.stdout).toMatch(/Content validation passed/);
+    expect(validResult.stderr).toBe("");
+
+    rmSync(exercisePath);
+    removeCatalogEntry(contentDirectory, currentExercise.id);
+    const deletedResult = runCli(contentDirectory, { cwd: repository, env });
+    const deletedOutput = `${deletedResult.stdout}\n${deletedResult.stderr}`;
+
+    expect(deletedResult.status).toBe(1);
+    expect(deletedOutput).toMatch(
+      /thales-missing-length-1.*committed catalog ID.*missing from working content/i,
+    );
+    expect(deletedOutput).not.toMatch(/cannot be read using the current format/i);
+  });
 
   it("accepts a pending exercise retirement without changing the catalog", () => {
     const { repository, contentDirectory } = makeGitFixture();
@@ -768,6 +874,17 @@ describe("content validation CLI", () => {
       "exercises/3e-maths/thales-missing-length-1.json",
     );
     const exercise = readJson<Record<string, unknown>>(exercisePath);
+    const catalogPath = path.join(contentDirectory, "catalog.json");
+    const catalog = readJson<{ entries: Array<Record<string, unknown>> }>(catalogPath);
+    const entry = catalog.entries.find((item) => item.id === exercise.id)!;
+    entry.version = exercise.version;
+    entry.contentHash = contentHash(exercise);
+    writeJson(catalogPath, catalog);
+    commitFixture(
+      repository,
+      temporaryGitEnvironment(repository),
+      "Synchronize the fixture catalog version",
+    );
     writeJson(exercisePath, { ...exercise, status: "retired" });
 
     const result = runCli(contentDirectory, {

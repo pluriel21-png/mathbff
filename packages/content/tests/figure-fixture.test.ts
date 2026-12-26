@@ -59,15 +59,6 @@ function anglePointIds(id: string): [string, string, string] {
   return [first, vertex, last];
 }
 
-function markedSegmentIds(id: string): [string, string] {
-  const segments = element(id).segments;
-  const [first, second] = segments ?? [];
-  if (segments?.length !== 2 || first === undefined || second === undefined) {
-    throw new Error(`Figure element ${id} must mark two segments.`);
-  }
-  return [first, second];
-}
-
 function segmentGeometry(id: string): { start: [number, number]; direction: [number, number] } {
   const segment = element(id);
   const [startId, endId] = segment.points ?? [];
@@ -92,12 +83,13 @@ function expectWithinBoundingBox(coordinates: [number, number]): void {
 }
 
 describe("all-kinds figure fixture geometry", () => {
-  it("remains a draft and contains every declared figure kind", () => {
+  it("remains a draft and contains every supported figure kind", () => {
     expect(fixture.status).toBe("draft");
     expect(new Set(elements.map((element) => element.kind))).toEqual(new Set([
       "point", "pointOn", "segment", "line", "circle", "polygon", "angle",
-      "rightAngle", "parallelMarks", "lengthLabel", "functionGraph", "slider", "text",
+      "rightAngle", "lengthLabel", "functionGraph", "slider", "text",
     ]));
+    expect(new Set(elements.map((element) => element.kind)).size).toBe(12);
   });
 
   it("marks an angle and a true right angle using non-collinear points", () => {
@@ -120,20 +112,6 @@ describe("all-kinds figure fixture geometry", () => {
       point(angleLast)[1] - point(angleVertex)[1],
     ];
     expect(cross(angleFirstRay, angleLastRay)).not.toBe(0);
-  });
-
-  it("marks two distinct, parallel segments on different lines", () => {
-    expect(element("parallel").segments).toEqual(["AB", "EF"]);
-    const [firstId, secondId] = markedSegmentIds("parallel");
-    const first = segmentGeometry(firstId);
-    const second = segmentGeometry(secondId);
-    const betweenLines: [number, number] = [
-      second.start[0] - first.start[0],
-      second.start[1] - first.start[1],
-    ];
-    expect(firstId).not.toBe(secondId);
-    expect(cross(first.direction, second.direction)).toBe(0);
-    expect(cross(first.direction, betweenLines)).not.toBe(0);
   });
 
   it("places its pointOn element on the referenced segment inside the bounding box", () => {

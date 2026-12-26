@@ -594,22 +594,6 @@ describe("author content preview", () => {
     expect(curveScreenLength(curves[2]!)).toBeGreaterThanOrEqual(14);
   });
 
-  it("does not draw an object for a valid parallelMarks figure element", () => {
-    const withMarksPreview = renderPreview();
-    fireEvent.click(screen.getByRole("button", { name: /thales-figure-all-kinds-draft/ }));
-    const withMarksCount = currentFigureBoard().objectsList.length;
-    withMarksPreview.unmount();
-
-    const withoutMarksResult = updateFigure(fixtureResult, (figure) => ({
-      ...figure,
-      elements: figure.elements.filter((element) => element.kind !== "parallelMarks"),
-    }));
-    renderPreview(withoutMarksResult);
-    fireEvent.click(screen.getByRole("button", { name: /thales-figure-all-kinds-draft/ }));
-
-    expect(currentFigureBoard().objectsList).toHaveLength(withMarksCount);
-  });
-
   it("keeps point labels outside the point markers", () => {
     renderPreview();
     fireEvent.click(screen.getByRole("button", { name: /thales-figure-all-kinds-draft/ }));

@@ -56,7 +56,8 @@
 | Local Git | Agents may use a local Git repository with no remote, one commit per approved task |
 | Material skill changes | Owner decides case by case how to retain or retire the skill and its history |
 | Deleting content | Published content is never physically deleted, only logically: it is flagged `retired` and its file is kept. Content is published for this purpose once committed with status `published` on the current branch |
-| Parallel lines in figures | No symbol is drawn on a figure to show that lines are parallel; the text says it |
+| Parallel lines in figures | No symbol is drawn on a figure to show that lines are parallel, and the content format has no element for it; the text says it |
+| Removing from courses | A skill leaving a course without being retired, or a whole course being retired, is not handled yet |
 | Language | French only |
 | Product name | MathBFF. The app identifier is still to be chosen, before M0 |
 | Visual style | The mockup's cream, green and terracotta style, serif titles and « tu » |

@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import { FigureSchema } from "../src/schemas.js";
+import { FigureElementSchema, FigureSchema } from "../src/schemas.js";
 import { validateCoursePackWithDiagnostics } from "../src/validator.js";
 import outOfRangeSegmentPoints from "./fixtures/point-on-segment-ratio-out-of-range.json";
 
@@ -17,7 +17,6 @@ const elements = [
   { id: "triangle", kind: "polygon", points: ["A", "B", "C"], filled: true },
   { id: "angle", kind: "angle", points: ["A", "D", "B"], marks: 1 },
   { id: "right", kind: "rightAngle", points: ["A", "D", "B"] },
-  { id: "parallel", kind: "parallelMarks", segments: ["AB", "DB"], count: 2 },
   { id: "length", kind: "lengthLabel", points: ["A", "D"], text: "2 cm" },
   { id: "a", kind: "slider", at: [0, 0], min: -1, max: 1, step: 0.1, value: 0, label: "a" },
   { id: "graph", kind: "functionGraph", expr: "x + a", domain: [-3, 3], label: "f" },
@@ -103,8 +102,40 @@ function diagnosticFor(testFigure: unknown) {
 }
 
 describe("figure element schemas", () => {
-  it("accepts a figure containing all thirteen element kinds", () => {
+  it("accepts a figure containing all twelve supported element kinds", () => {
     expect(FigureSchema.safeParse(figure).success).toBe(true);
+  });
+
+  it("rejects parallelMarks with a clear instruction to delete the element", () => {
+    const deprecated = addElement({
+      id: "old-parallel",
+      kind: "parallelMarks",
+      segments: ["AB", "DB"],
+    });
+    const parsed = FigureSchema.safeParse(deprecated);
+    const validation = diagnosticFor(deprecated);
+
+    expect(parsed.success).toBe(false);
+    if (!parsed.success) {
+      expect(parsed.error.issues.map((issue) => issue.message).join("\n"))
+        .toMatch(/parallelMarks.*no longer exists.*delete this element/i);
+    }
+    expect(validation.result.valid).toBe(false);
+    expect(validation.diagnostics).toContainEqual(expect.objectContaining({
+      field: "figure.elements.old-parallel.kind",
+      message: expect.stringMatching(/parallelMarks.*no longer exists/i),
+      fix: expect.stringMatching(/delete this element/i),
+    }));
+  });
+
+  it.each([
+    [null, "Invalid input: expected object, received null"],
+    ["point", "Invalid input: expected object, received string"],
+  ])("uses Zod's default message for non-object figure elements: %j", (element, message) => {
+    const parsed = FigureElementSchema.safeParse(element);
+
+    expect(parsed.success).toBe(false);
+    if (!parsed.success) expect(parsed.error.issues[0]?.message).toBe(message);
   });
 
   it.each([
@@ -152,7 +183,6 @@ describe("figure element schemas", () => {
     ["slider value outside its bounds", { id: "bad-slider", kind: "slider", at: [0, 0], min: 0, max: 2, step: 1, value: 3, label: "a" }, /within.*minimum.*maximum/i],
     ["domain with unordered bounds", { id: "bad-graph", kind: "functionGraph", expr: "x", domain: [2, 2] }, /domain minimum.*less than.*maximum/i],
     ["angle marks outside one to three", { id: "bad-angle", kind: "angle", points: ["A", "D", "B"], marks: 4 }, /marks.*between one and three/i],
-    ["parallel mark count outside one to three", { id: "bad-marks", kind: "parallelMarks", segments: ["AB", "DB"], count: 0 }, /count.*between one and three/i],
     ["slider ID containing a hyphen", { id: "bad-slider-id", kind: "slider", at: [0, 0], min: 0, max: 2, step: 1, value: 1, label: "a" }, /slider ID.*underscores/i],
     ["slider ID beginning with a digit", { id: "1a", kind: "slider", at: [0, 0], min: 0, max: 2, step: 1, value: 1, label: "a" }, /local ID/i],
     ["slider ID reserved for x", { id: "x", kind: "slider", at: [0, 0], min: 0, max: 2, step: 1, value: 1, label: "a" }, /cannot be "x"/i],
@@ -217,12 +247,6 @@ describe("figure element schemas", () => {
       addElement({ id: "bad-angle", kind: "angle", points: ["A", "D", "B"], marks: 4 }),
       "figure.elements.bad-angle.marks",
       /angle marks.*1.*3/i,
-    ],
-    [
-      "parallel mark count",
-      addElement({ id: "bad-marks", kind: "parallelMarks", segments: ["AB", "DB"], count: 0 }),
-      "figure.elements.bad-marks.count",
-      /parallel mark count.*1.*3/i,
     ],
     [
       "misspelled element kind",
@@ -343,17 +367,6 @@ describe("figure reference and graph validation", () => {
       on: "AC",
       ratio,
     })).result.valid).toBe(true);
-  });
-
-  it("requires parallelMarks.segments to reference segments", () => {
-    const result = diagnosticFor(addElement({ id: "bad-marks", kind: "parallelMarks", segments: ["AC", "AB"] }));
-
-    expect(result.diagnostics).toContainEqual(expect.objectContaining({
-      entityId: "exercise-figure-test",
-      field: "figure.elements.bad-marks.segments",
-      message: expect.stringMatching(/AC.*segment/i),
-      fix: expect.any(String),
-    }));
   });
 
   it("rejects repeated IDs in a reference list", () => {

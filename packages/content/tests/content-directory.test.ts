@@ -232,6 +232,30 @@ it("does not report an invalid published exercise as missing from the catalog", 
   expect(errors).not.toMatch(/catalog\.json.*thales-missing-length-1.*published catalog item is missing/i);
 });
 
+it("rejects a content file using parallelMarks with an instruction to delete the element", () => {
+  const { root, exercises } = makeContentDirectory();
+  const exercise = structuredClone(exercises[0]!) as Record<string, unknown>;
+  const figure = exercise.figure as {
+    elements: Array<Record<string, unknown>>;
+  };
+  figure.elements.push({
+    id: "obsolete-parallel",
+    kind: "parallelMarks",
+    segments: ["DE", "BC"],
+  });
+  writeFileSync(
+    path.join(root, "exercises", "3e-maths", `${String(exercise.id)}.json`),
+    JSON.stringify(exercise),
+  );
+
+  const result = validateContentDirectory(root);
+  const errors = result.errors.join("\n");
+
+  expect(result.valid).toBe(false);
+  expect(errors).toMatch(/parallelMarks.*no longer exists/i);
+  expect(errors).toMatch(/delete this element/i);
+});
+
 it("does not report exercises as referencing an invalid skill as unknown", () => {
   const { root } = makeContentDirectory();
   writeFileSync(
@@ -498,6 +522,100 @@ describe("whole-content directory validation", () => {
       writeFileSync(catalogPath, JSON.stringify(catalog));
 
       expect(validateContentDirectory(root).errors).toEqual([]);
+    });
+
+    it("reads legacy parallelMarks history without warnings and still catches item deletion", () => {
+      const repository = mkdtempSync(path.join(os.tmpdir(), "mathbff-content-history-"));
+      temporaryDirectories.push(repository);
+      const { root, exercises } = makeContentDirectory(path.join(repository, "content"));
+      const exercise = exercises[0]!;
+      const figure = exercise.figure as {
+        elements: Array<Record<string, unknown>>;
+      };
+      figure.elements.push({
+        id: "old-parallel",
+        kind: "parallelMarks",
+        segments: ["DE", "BC"],
+      });
+      writeFileSync(
+        path.join(root, "exercises", "3e-maths", `${String(exercise.id)}.json`),
+        JSON.stringify(exercise),
+      );
+      updateCatalog(root, String(exercise.id), exercise);
+      initializeGitRepository(repository);
+      commitRepository(repository, "Publish content with legacy figure element");
+
+      const updatedExercise = {
+        ...exercise,
+        version: Number(exercise.version) + 1,
+        figure: {
+          ...figure,
+          elements: figure.elements.filter((element) => element.id !== "old-parallel"),
+        },
+      };
+      writeFileSync(
+        path.join(root, "exercises", "3e-maths", `${String(exercise.id)}.json`),
+        JSON.stringify(updatedExercise),
+      );
+
+      const updatedResult = validateContentDirectory(root);
+
+      expect(updatedResult.valid, updatedResult.errors.join("\n")).toBe(true);
+      expect(updatedResult.notices.join("\n")).not.toMatch(/cannot be read using the current format/i);
+
+      rmSync(path.join(root, "exercises", "3e-maths", `${String(exercise.id)}.json`));
+      const catalogPath = path.join(root, "catalog.json");
+      const catalog = JSON.parse(readFileSync(catalogPath, "utf8")) as {
+        entries: Array<Record<string, unknown>>;
+      };
+      catalog.entries = catalog.entries.filter((entry) => entry.id !== exercise.id);
+      writeFileSync(catalogPath, JSON.stringify(catalog));
+
+      const deletedResult = validateContentDirectory(root);
+
+      expect(deletedResult.errors.join("\n")).toMatch(
+        new RegExp(`${String(exercise.id)}.*restore.*status retired`, "i"),
+      );
+      expect(deletedResult.notices.join("\n")).not.toMatch(/cannot be read using the current format/i);
+    });
+
+    it("warns when legacy parallelMarks is not the only historical schema problem", () => {
+      const repository = mkdtempSync(path.join(os.tmpdir(), "mathbff-content-history-"));
+      temporaryDirectories.push(repository);
+      const { root, exercises } = makeContentDirectory(path.join(repository, "content"));
+      const exercise = structuredClone(exercises[0]!) as Record<string, unknown>;
+      const statement = exercise.statement as Record<string, unknown>;
+      statement.title = "";
+      const figure = exercise.figure as {
+        elements: Array<Record<string, unknown>>;
+      };
+      figure.elements.push({
+        id: "old-parallel",
+        kind: "parallelMarks",
+        segments: ["DE", "BC"],
+      });
+      writeFileSync(
+        path.join(root, "exercises", "3e-maths", `${String(exercise.id)}.json`),
+        JSON.stringify(exercise),
+      );
+      updateCatalog(root, String(exercise.id), exercise);
+      initializeGitRepository(repository);
+      commitRepository(repository, "Publish malformed legacy exercise history");
+
+      const correctedExercise = structuredClone(exercises[0]!) as Record<string, unknown>;
+      correctedExercise.version = Number(correctedExercise.version) + 1;
+      writeFileSync(
+        path.join(root, "exercises", "3e-maths", `${String(correctedExercise.id)}.json`),
+        JSON.stringify(correctedExercise),
+      );
+      updateCatalog(root, String(correctedExercise.id), correctedExercise);
+
+      const result = validateContentDirectory(root);
+
+      expect(result.valid, result.errors.join("\n")).toBe(true);
+      expect(result.notices.join("\n")).toMatch(
+        /committed content file .*cannot be read using the current format/i,
+      );
     });
 
     it("validates a copied content directory without following its catalog into the source path", () => {

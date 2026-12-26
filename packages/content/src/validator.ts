@@ -83,7 +83,6 @@ export function figureSchemaFix(field: string, message: string, elementKind?: st
   if (/slider minimum must be less than its maximum/i.test(message)) return "set the slider maximum greater than its minimum.";
   if (/graph domain minimum must be less than its maximum/i.test(message)) return "set the domain minimum less than its maximum.";
   if (/angle marks must be between one and three/i.test(message)) return "set angle marks to an integer from 1 to 3.";
-  if (/parallel mark count must be between one and three/i.test(message)) return "set parallel mark count to an integer from 1 to 3.";
   if (/length label text must not be empty/i.test(message)) return "write a non-empty plain-text length label.";
   if (/slider label must not be empty/i.test(message)) return "write a non-empty plain-text slider label.";
   if (/figure annotation text must not be empty/i.test(message)) return "write a non-empty plain-text figure annotation.";
@@ -93,7 +92,10 @@ export function figureSchemaFix(field: string, message: string, elementKind?: st
     return 'the slider ID must start with a letter, then use only letters, digits or underscores; do not use "x" or "sqrt".';
   }
   if (field.endsWith(".kind")) {
-    return "choose a supported figure kind: point, pointOn, segment, line, circle, polygon, angle, rightAngle, parallelMarks, lengthLabel, functionGraph, slider or text.";
+    if (elementKind === "parallelMarks") {
+      return 'parallelMarks no longer exists; delete this element from the figure.';
+    }
+    return "choose a supported figure kind: point, pointOn, segment, line, circle, polygon, angle, rightAngle, lengthLabel, functionGraph, slider or text.";
   }
   if (field.endsWith(".at") || field.includes(".at.")) return "provide the coordinates as a pair of numbers: [x, y].";
   if (field.endsWith(".id")) {
@@ -593,9 +595,6 @@ function validateFigure(
         if (element.through !== undefined) {
           reference(element, "through", element.through, ["point", "pointOn"]);
         }
-        break;
-      case "parallelMarks":
-        referenceList(element, "segments", element.segments, ["segment"]);
         break;
       case "functionGraph": {
         const allowed = ["x", ...[...earlierKinds].filter(([, kind]) => kind === "slider").map(([id]) => id)];

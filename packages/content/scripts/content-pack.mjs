@@ -95,6 +95,12 @@ function packContent(pack) {
   return content;
 }
 
+function containsParallelMarks(value) {
+  if (Array.isArray(value)) return value.some(containsParallelMarks);
+  if (value === null || typeof value !== "object") return false;
+  return value.kind === "parallelMarks" || Object.values(value).some(containsParallelMarks);
+}
+
 function temporaryFile(destination) {
   return `${destination}.${randomUUID()}.tmp`;
 }
@@ -133,6 +139,11 @@ function previousPackFor(outputDirectory, courseId, entry) {
   const file = path.join(outputDirectory, `course-${courseId}-${entry.version}.json`);
   if (!existsSync(file)) return undefined;
   const previous = readJson(file);
+  if (containsParallelMarks(previous)) {
+    throw new Error(
+      `Previous local test pack "${file}" was built with the removed figure kind "parallelMarks"; delete that file and run content:pack again.`,
+    );
+  }
   const actualHash = hashContent(packContent(previous));
   if (actualHash !== entry.contentHash) {
     throw new Error(

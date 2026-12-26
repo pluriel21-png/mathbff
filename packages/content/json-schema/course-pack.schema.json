@@ -673,38 +673,6 @@
                         },
                         "kind": {
                           "type": "string",
-                          "const": "parallelMarks"
-                        },
-                        "segments": {
-                          "minItems": 2,
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
-                          }
-                        },
-                        "count": {
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 3
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "kind",
-                        "segments"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
-                        },
-                        "kind": {
-                          "type": "string",
                           "const": "lengthLabel"
                         },
                         "points": {
