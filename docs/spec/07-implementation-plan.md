@@ -9,12 +9,12 @@ Development uses a local Git repository with no remote (see [01](01-decisions.md
 Prove the file-based authoring workflow with a small illustrative guided exercise and only the supporting fixtures needed to exercise the applicable rules. Focus on the CMS, not on producing a chapter or proving pedagogical effectiveness. Reuse the specified stack and content model; implement only the representative slice needed for this spike. Do not modify the root mockups.
 
 - [ ] Use Copilot Free in VS Code to draft or revise an illustrative content file; the owner reviews it. Do not send learner progress or personal details to the agent.
-- [ ] Validate the slice's schema, references, IDs and version changes. Show actionable errors for a broken reference and for changing a simulated published item without increasing its version.
-- [ ] Preview the fixture locally in easy, intermediate and expert presentations, with card placement, « Vérifier », hints and solution. No rating or scheduling. A content edit is visible after validation without editing application code. Cards are placed by click and keyboard; drag and drop comes with M2 (owner decision).
-- [ ] Preview every v1 figure element type. Propose the fields that [03](03-content-model.md) does not yet define and get the owner's approval before implementing them.
+- [x] Validate the slice's schema, references, IDs and version changes. Show actionable errors for a broken reference and for changing a simulated published item without increasing its version.
+- [x] Preview the fixture locally in easy, intermediate and expert presentations, with card placement, « Vérifier », hints and solution. No rating or scheduling. A content edit is visible after validation without editing application code. Cards are placed by click and keyboard; drag and drop comes with M2 (owner decision).
+- [x] Preview every v1 figure element type. Propose the fields that [03](03-content-model.md) does not yet define and get the owner's approval before implementing them.
 - [ ] Preview an equation, a graph and a geometry figure. After setup, confirm that rendering works with the network disconnected and without executing code from content.
-- [ ] Simulate owner approval using local fixtures, build a local-only test pack, revise the content with a version increase and build a distinguishable revised pack preserving content identity. Use fixtures that satisfy the applicable publication rules. Use a fixture catalog, never `content/catalog.json`.
-- [ ] Add focused regression checks: invalid content is rejected, and an unchanged fixture continues to preview correctly.
+- [x] Simulate owner approval using local fixtures, build a local-only test pack, revise the content with a version increase and build a distinguishable revised pack preserving content identity. Use fixtures that satisfy the applicable publication rules. Use a fixture catalog, never `content/catalog.json`.
+- [x] Add focused regression checks: invalid content is rejected, and an unchanged fixture continues to preview correctly.
 
 The test pack is not a production release: do not publish it, install it in a student app or treat it as trusted signed content. This spike does not implement FSRS changes, mastery criteria, new lesson types, student testing, real GitHub publication, signed delivery or full desktop packaging. The later milestones remain responsible for complete schemas, player behavior, authoring tools and delivery.
 

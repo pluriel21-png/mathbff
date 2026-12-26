@@ -24,6 +24,16 @@ Every agent preloads the [project-rules](.github/skills/project-rules/SKILL.md) 
 
 The content-authoring agent of [spec 05](docs/spec/05-content-authoring.md) is not included yet; it belongs to milestone M7.
 
+## Content commands
+
+The local content-management spike ([spec 07](docs/spec/07-implementation-plan.md), M0-CMS) is in `packages/` and `app/`. With Node 26, run `npm ci` first. There is no `content/` folder yet, so pass the example fixtures:
+
+- `npm run content:validate -- packages/content/fixtures/thales` checks a content folder.
+- `npm run content:preview -- packages/content/fixtures/thales` previews it in a browser at <http://127.0.0.1:5173/>. Saving a file refreshes the page; no progress is recorded and nothing is published.
+- `npm run content:pack -- <folder> --out <output folder>` builds a local test pack. It also updates the folder's `catalog.json`, so run it on a copy of the fixtures. A test pack is not a release.
+
+To run the checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run test:ui`. The last needs `npx playwright install chromium webkit` once.
+
 ## Game design agents
 
 Six agents design and review learning experiences:
