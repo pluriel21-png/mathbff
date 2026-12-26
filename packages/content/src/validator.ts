@@ -3,11 +3,41 @@ import {
   CatalogSchema,
   CoursePackSchema,
   type ContentCatalog,
+  type Course,
   type CoursePack,
+  type GuidedSlotsExercise,
+  type Skill,
 } from "./schemas.ts";
 import { evaluateCheck } from "@mathbff/domain";
 
 export type ValidationResult = { valid: true; errors: [] } | { valid: false; errors: string[] };
+export type StructuredValidationError = {
+  entityId: string;
+  field: string;
+  message: string;
+  fix: string;
+};
+export type FailedEntityKinds = ReadonlyMap<
+  string,
+  ReadonlySet<"course" | "topic" | "skill" | "exercise">
+>;
+
+type DetailedValidationResult = {
+  result: ValidationResult;
+  diagnostics: StructuredValidationError[];
+};
+
+function addSemanticError(
+  errors: string[],
+  diagnostics: StructuredValidationError[],
+  entityId: string,
+  field: string,
+  message: string,
+  fix: string,
+): void {
+  errors.push(message);
+  diagnostics.push({ entityId, field, message, fix });
+}
 
 function result(errors: string[]): ValidationResult {
   return errors.length === 0 ? { valid: true, errors: [] } : { valid: false, errors };
@@ -15,6 +45,24 @@ function result(errors: string[]): ValidationResult {
 
 function pathText(path: PropertyKey[]): string {
   return path.length === 0 ? "Content" : path.map(String).join(".");
+}
+
+function packIssueText(input: unknown, issuePath: PropertyKey[], message: string): string {
+  const root = input as { course?: unknown; skills?: unknown[]; exercises?: unknown[]; tombstones?: unknown[] };
+  const section = String(issuePath[0] ?? "");
+  const index = Number(issuePath[1]);
+  const entity =
+    section === "course"
+      ? root.course
+      : Number.isInteger(index) && Array.isArray(root[section as "skills" | "exercises" | "tombstones"])
+        ? root[section as "skills" | "exercises" | "tombstones"]?.[index]
+        : undefined;
+  const id = entity && typeof entity === "object" && "id" in entity ? String(entity.id) : undefined;
+  const kind = section === "exercises" ? "Exercise" : section === "skills" ? "Skill" : section === "course" ? "Course" : "Content";
+  const fieldPath = section === "course" ? issuePath.slice(1) : issuePath.slice(2);
+  const field = fieldPath.length > 0 ? pathText(fieldPath) : "schema";
+  const subject = id ? `${kind} "${id}" ${field}` : `Content ${pathText(issuePath)}`;
+  return `${subject}: ${message}`;
 }
 
 function canonicalJson(value: unknown): string {
@@ -34,43 +82,73 @@ export function hashContent(value: unknown): string {
   return createHash("sha256").update(canonicalJson(value)).digest("hex");
 }
 
-function addEntityId(
-  ids: Map<string, string>,
-  id: string,
-  location: string,
+function validatePackEntityIds(
+  pack: CoursePack,
   errors: string[],
+  diagnostics: StructuredValidationError[],
 ): void {
-  const previousLocation = ids.get(id);
-  if (previousLocation) {
-    errors.push(`Duplicate ID "${id}" in ${location}; it is already used by ${previousLocation}.`);
-  } else {
-    ids.set(id, location);
-  }
-}
-
-function validatePackEntityIds(pack: CoursePack, errors: string[]): void {
   const ids = new Map<string, string>();
-  addEntityId(ids, pack.course.id, "course", errors);
+  const register = (id: string, location: string, entityId: string) => {
+    const previousLocation = ids.get(id);
+    if (previousLocation) {
+      addSemanticError(
+        errors,
+        diagnostics,
+        entityId,
+        "id",
+        `Duplicate ID "${id}" in ${location}; it is already used by ${previousLocation}.`,
+        "assign a unique ID in the shared content namespace.",
+      );
+    } else {
+      ids.set(id, location);
+    }
+  };
+  register(pack.course.id, "course", pack.course.id);
   pack.course.topics.forEach((topic, index) =>
-    addEntityId(ids, topic.id, `course.topics[${index}]`, errors),
+    register(topic.id, `course.topics[${index}]`, topic.id),
   );
   pack.skills.forEach((skill, index) =>
-    addEntityId(ids, skill.id, `skills[${index}]`, errors),
+    register(skill.id, `skills[${index}]`, skill.id),
   );
   pack.exercises.forEach((exercise, index) =>
-    addEntityId(ids, exercise.id, `exercises[${index}]`, errors),
+    register(exercise.id, `exercises[${index}]`, exercise.id),
   );
   pack.tombstones.forEach((tombstone, index) =>
-    addEntityId(ids, tombstone.id, `tombstones[${index}]`, errors),
+    register(tombstone.id, `tombstones[${index}]`, tombstone.id),
   );
 }
 
-function validatePrerequisites(pack: CoursePack, errors: string[]): void {
-  const skills = new Map(pack.skills.map((skill) => [skill.id, skill]));
-  for (const skill of pack.skills) {
+function validatePrerequisites(
+  skillsList: readonly Skill[],
+  errors: string[],
+  diagnostics: StructuredValidationError[],
+  failedEntities: FailedEntityKinds = new Map(),
+): void {
+  const skills = new Map(skillsList.map((skill) => [skill.id, skill]));
+  for (const skill of skillsList) {
     for (const prerequisiteId of skill.prerequisites) {
-      if (!skills.has(prerequisiteId)) {
-        errors.push(`Skill "${skill.id}" references unknown prerequisite skill "${prerequisiteId}".`);
+      if (!skills.has(prerequisiteId) && !failedEntities.get(prerequisiteId)?.has("skill")) {
+        addSemanticError(
+          errors,
+          diagnostics,
+          skill.id,
+          "prerequisites",
+          `Skill "${skill.id}" references unknown prerequisite skill "${prerequisiteId}".`,
+          "correct the prerequisite ID or add that skill.",
+        );
+      } else if (
+        skills.has(prerequisiteId) &&
+        skill.status === "published" &&
+        skills.get(prerequisiteId)?.status !== "published"
+      ) {
+        addSemanticError(
+          errors,
+          diagnostics,
+          skill.id,
+          "prerequisites",
+          `Published skill "${skill.id}" requires prerequisite "${prerequisiteId}" to be published.`,
+          "publish the prerequisite skill or keep this skill in draft.",
+        );
       }
     }
   }
@@ -79,7 +157,14 @@ function validatePrerequisites(pack: CoursePack, errors: string[]): void {
   const visited = new Set<string>();
   const visit = (skillId: string, chain: string[]) => {
     if (visiting.has(skillId)) {
-      errors.push(`Prerequisite cycle detected: ${[...chain, skillId].join(" -> ")}.`);
+      addSemanticError(
+        errors,
+        diagnostics,
+        skillId,
+        "prerequisites",
+        `Prerequisite cycle detected: ${[...chain, skillId].join(" -> ")}.`,
+        "remove a prerequisite edge to break the cycle.",
+      );
       return;
     }
     if (visited.has(skillId)) {
@@ -94,7 +179,7 @@ function validatePrerequisites(pack: CoursePack, errors: string[]): void {
     visiting.delete(skillId);
     visited.add(skillId);
   };
-  for (const skill of pack.skills) {
+  for (const skill of skillsList) {
     visit(skill.id, []);
   }
 }
@@ -103,26 +188,46 @@ function validateStage(
   stage: CoursePack["exercises"][number]["stages"][number],
   stageIndex: number,
   exerciseId: string,
-  courseId: string,
   skills: Map<string, CoursePack["skills"][number]>,
   errors: string[],
+  diagnostics: StructuredValidationError[],
+  failedEntities: FailedEntityKinds = new Map(),
 ): void {
   const stagePath = `Exercise "${exerciseId}" stage "${stage.id}"`;
   if (stageIndex > 0 && stage.given === undefined) {
-    errors.push(`${stagePath}: given is required after the first stage so it can be reviewed independently.`);
+    addSemanticError(
+      errors,
+      diagnostics,
+      exerciseId,
+      `stages.${stage.id}.given`,
+      `${stagePath}: given is required after the first stage so it can be reviewed independently.`,
+      "add the earlier result as given on every stage after the first.",
+    );
   }
 
   const skill = skills.get(stage.skillId);
-  if (!skill) {
-    errors.push(`${stagePath}: unknown skill "${stage.skillId}".`);
-  } else if (!skill.courseIds.includes(courseId)) {
-    errors.push(`${stagePath}: skill "${stage.skillId}" must include course "${courseId}".`);
+  if (!skill && !failedEntities.get(stage.skillId)?.has("skill")) {
+    addSemanticError(
+      errors,
+      diagnostics,
+      exerciseId,
+      `stages.${stage.id}.skillId`,
+      `${stagePath}: unknown skill "${stage.skillId}".`,
+      "add the referenced skill or correct skillId.",
+    );
   }
 
   const slotIds = new Set<string>();
   for (const slot of stage.slots) {
     if (slotIds.has(slot.id)) {
-      errors.push(`${stagePath}: duplicate slot ID "${slot.id}".`);
+      addSemanticError(
+        errors,
+        diagnostics,
+        exerciseId,
+        `stages.${stage.id}.slots.${slot.id}.id`,
+        `${stagePath}: duplicate slot ID "${slot.id}".`,
+        "assign a unique slot ID within the stage.",
+      );
     }
     slotIds.add(slot.id);
   }
@@ -130,13 +235,27 @@ function validateStage(
   const cardIds = new Set<string>();
   for (const card of stage.cards) {
     if (cardIds.has(card.id)) {
-      errors.push(`${stagePath}: duplicate card or distractor ID "${card.id}".`);
+      addSemanticError(
+        errors,
+        diagnostics,
+        exerciseId,
+        `stages.${stage.id}.cards[].id`,
+        `${stagePath}: duplicate card or distractor ID "${card.id}".`,
+        "assign a unique card or distractor ID within the stage.",
+      );
     }
     cardIds.add(card.id);
   }
   for (const distractor of stage.distractors) {
     if (cardIds.has(distractor.id)) {
-      errors.push(`${stagePath}: duplicate card or distractor ID "${distractor.id}".`);
+      addSemanticError(
+        errors,
+        diagnostics,
+        exerciseId,
+        `stages.${stage.id}.distractors[].id`,
+        `${stagePath}: duplicate card or distractor ID "${distractor.id}".`,
+        "assign a unique card or distractor ID within the stage.",
+      );
     }
     cardIds.add(distractor.id);
   }
@@ -146,22 +265,48 @@ function validateStage(
   for (const slot of stage.slots) {
     for (const acceptedId of slot.accept) {
       if (!stage.cards.some((card) => card.id === acceptedId)) {
-        errors.push(`${stagePath} slot "${slot.id}": accepted ID "${acceptedId}" does not reference a card.`);
+        addSemanticError(
+          errors,
+          diagnostics,
+          exerciseId,
+          `stages.${stage.id}.slots.${slot.id}.accept`,
+          `${stagePath} slot "${slot.id}": accepted ID "${acceptedId}" does not reference a card.`,
+          "add that ID to cards or remove it from the slot's accept list.",
+        );
       }
     }
     if (slot.fixed === undefined) {
       continue;
     }
     if (!slot.accept.includes(slot.fixed)) {
-      errors.push(`${stagePath} slot "${slot.id}": fixed card "${slot.fixed}" must be in accept.`);
+      addSemanticError(
+        errors,
+        diagnostics,
+        exerciseId,
+        `stages.${stage.id}.slots.${slot.id}.fixed`,
+        `${stagePath} slot "${slot.id}": fixed card "${slot.fixed}" must be in accept.`,
+        "set a fixed card that is accepted by its slot.",
+      );
     } else if (!stage.cards.some((card) => card.id === slot.fixed)) {
-      errors.push(`${stagePath} slot "${slot.id}": fixed ID "${slot.fixed}" does not reference a card.`);
+      addSemanticError(
+        errors,
+        diagnostics,
+        exerciseId,
+        `stages.${stage.id}.slots.${slot.id}.fixed`,
+        `${stagePath} slot "${slot.id}": fixed ID "${slot.fixed}" does not reference a card.`,
+        "add the fixed card to cards or choose an existing card.",
+      );
     } else {
       hasValidFixedCard = true;
       const previousOwner = fixedCardOwners.get(slot.fixed);
       if (previousOwner) {
-        errors.push(
+        addSemanticError(
+          errors,
+          diagnostics,
+          exerciseId,
+          `stages.${stage.id}.slots.${slot.id}.fixed`,
           `${stagePath}: fixed card "${slot.fixed}" is assigned to more than one slot ("${previousOwner}" and "${slot.id}").`,
+          "assign each fixed card to only one slot.",
         );
       } else {
         fixedCardOwners.set(slot.fixed, slot.id);
@@ -169,19 +314,45 @@ function validateStage(
     }
   }
   if (!hasValidFixedCard) {
-    errors.push(`${stagePath}: at least one slot must have a valid fixed card.`);
+    addSemanticError(
+      errors,
+      diagnostics,
+      exerciseId,
+      `stages.${stage.id}.slots[].fixed`,
+      `${stagePath}: at least one slot must have a valid fixed card.`,
+      "set at least one slot's fixed value to a card that exists and is accepted.",
+    );
   }
   if (!canFillEverySlot(stage.slots)) {
-    errors.push(`${stagePath}: cannot fill every slot with a distinct accepted card.`);
+    addSemanticError(
+      errors,
+      diagnostics,
+      exerciseId,
+      `stages.${stage.id}.slots[].accept`,
+      `${stagePath}: cannot fill every slot with a distinct accepted card.`,
+      "make sure every slot accepts a distinct available card.",
+    );
   }
   if (stage.distractors.length < stage.distractorCount) {
-    errors.push(
+    addSemanticError(
+      errors,
+      diagnostics,
+      exerciseId,
+      `stages.${stage.id}.distractors`,
       `${stagePath}: needs at least ${stage.distractorCount} distractors for distractorCount.`,
+      "add enough distinct distractors for distractorCount.",
     );
   }
   for (const [from, to] of stage.edges ?? []) {
     if (!slotIds.has(from) || !slotIds.has(to)) {
-      errors.push(`${stagePath}: edge "${from}" to "${to}" must reference existing slot IDs.`);
+      addSemanticError(
+        errors,
+        diagnostics,
+        exerciseId,
+        `stages.${stage.id}.edges`,
+        `${stagePath}: edge "${from}" to "${to}" must reference existing slot IDs.`,
+        "change both edge endpoints to IDs of existing slots.",
+      );
     }
   }
 }
@@ -209,33 +380,76 @@ function canFillEverySlot(slots: CoursePack["exercises"][number]["stages"][numbe
   return orderedSlots.every((slot) => assign(slot, new Set()));
 }
 
-function validateExercises(pack: CoursePack, errors: string[]): void {
-  const skills = new Map(pack.skills.map((skill) => [skill.id, skill]));
+function validateExercises(
+  pack: CoursePack,
+  errors: string[],
+  allSkills: readonly Skill[] = pack.skills,
+  allExercises: readonly GuidedSlotsExercise[] = pack.exercises,
+  allowDrafts = false,
+  diagnostics: StructuredValidationError[] = [],
+  failedEntities: FailedEntityKinds = new Map(),
+  incompleteExerciseFiles = false,
+): void {
+  const skills = new Map(allSkills.map((skill) => [skill.id, skill]));
+  const incompletePracticeContext =
+    incompleteExerciseFiles ||
+    [...failedEntities.values()].some((kinds) => kinds.has("exercise"));
   const practiceCounts = new Map<string, number>();
   for (const exercise of pack.exercises) {
-    if (exercise.status !== "published") {
-      errors.push(`Exercise "${exercise.id}" in a course pack must be published.`);
+    if (!allowDrafts && exercise.status !== "published") {
+      addSemanticError(
+        errors,
+        diagnostics,
+        exercise.id,
+        "status",
+        `Exercise "${exercise.id}" in a course pack must be published.`,
+        "publish the exercise or remove it from the course pack.",
+      );
     }
+  }
+  for (const exercise of pack.exercises) {
     const stageIds = new Set<string>();
     exercise.stages.forEach((stage, index) => {
       if (stageIds.has(stage.id)) {
-        errors.push(`Exercise "${exercise.id}" has duplicate stage ID "${stage.id}".`);
+        addSemanticError(
+          errors,
+          diagnostics,
+          exercise.id,
+          `stages.${stage.id}.id`,
+          `Exercise "${exercise.id}" has duplicate stage ID "${stage.id}".`,
+          "assign a unique stage ID within the exercise.",
+        );
       }
       stageIds.add(stage.id);
-      validateStage(stage, index, exercise.id, pack.course.id, skills, errors);
+      validateStage(stage, index, exercise.id, skills, errors, diagnostics, failedEntities);
       const skill = skills.get(stage.skillId);
-      if (exercise.status === "published" && skill?.status !== "published") {
-        errors.push(`Published exercise "${exercise.id}" requires published skill "${stage.skillId}".`);
-      }
-      if (exercise.status === "published") {
-        practiceCounts.set(stage.skillId, (practiceCounts.get(stage.skillId) ?? 0) + 1);
+      if (
+        exercise.status === "published" &&
+        skill?.status !== "published" &&
+        !failedEntities.get(stage.skillId)?.has("skill")
+      ) {
+        addSemanticError(
+          errors,
+          diagnostics,
+          exercise.id,
+          `stages.${stage.id}.skillId`,
+          `Published exercise "${exercise.id}" requires published skill "${stage.skillId}".`,
+          "publish the referenced skill or keep this exercise in draft.",
+        );
       }
     });
 
     const figureIds = new Set<string>();
     for (const element of exercise.figure?.elements ?? []) {
       if (figureIds.has(element.id)) {
-        errors.push(`Exercise "${exercise.id}" figure has duplicate element ID "${element.id}".`);
+        addSemanticError(
+          errors,
+          diagnostics,
+          exercise.id,
+          "figure.elements[].id",
+          `Exercise "${exercise.id}" figure has duplicate element ID "${element.id}".`,
+          "assign a unique element ID within the figure.",
+        );
       }
       figureIds.add(element.id);
     }
@@ -243,57 +457,188 @@ function validateExercises(pack: CoursePack, errors: string[]): void {
     for (const check of exercise.checks ?? []) {
       try {
         if (!evaluateCheck(check)) {
-          errors.push(`Exercise "${exercise.id}" check "${check}" evaluates to false.`);
+          addSemanticError(
+            errors,
+            diagnostics,
+            exercise.id,
+            "checks",
+            `Exercise "${exercise.id}" check "${check}" evaluates to false.`,
+            "correct the check or the stated mathematical result.",
+          );
         }
       } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
-        errors.push(`Exercise "${exercise.id}" check "${check}" cannot be evaluated: ${reason}`);
+        addSemanticError(
+          errors,
+          diagnostics,
+          exercise.id,
+          "checks",
+          `Exercise "${exercise.id}" check "${check}" cannot be evaluated: ${reason}`,
+          "correct the check syntax to use two valid expressions separated by ==.",
+        );
       }
     }
   }
-  for (const skill of pack.skills) {
-    if (skill.status === "published" && (practiceCounts.get(skill.id) ?? 0) < 2) {
-      errors.push(`Published skill "${skill.id}" needs at least two published practice items.`);
+  for (const exercise of allExercises) {
+    if (exercise.status !== "published") continue;
+    for (const stage of exercise.stages) {
+      practiceCounts.set(stage.skillId, (practiceCounts.get(stage.skillId) ?? 0) + 1);
+    }
+  }
+  for (const skill of allSkills) {
+    if (
+      !incompletePracticeContext &&
+      skill.status === "published" &&
+      (practiceCounts.get(skill.id) ?? 0) < 2
+    ) {
+      addSemanticError(
+        errors,
+        diagnostics,
+        skill.id,
+        "practiceItems",
+        `Published skill "${skill.id}" needs at least two published practice items.`,
+        "add a second published practice stage or keep the skill in draft.",
+      );
     }
   }
 }
 
-function validatePackReferences(pack: CoursePack, errors: string[]): void {
+function validatePackReferences(
+  pack: CoursePack,
+  errors: string[],
+  allCourses: readonly Course[] = [pack.course],
+  allowDrafts = false,
+  diagnostics: StructuredValidationError[] = [],
+  failedEntities: FailedEntityKinds = new Map(),
+): void {
   const courseId = pack.course.id;
-  const topicIds = new Set(pack.course.topics.map((topic) => topic.id));
-  if (pack.course.status !== "published") {
-    errors.push(`Course "${courseId}" in a course pack must be published.`);
+  const courses = new Map(allCourses.map((course) => [course.id, course]));
+  const topicCourses = new Map(
+    allCourses.flatMap((course) => course.topics.map((topic) => [topic.id, course.id] as const)),
+  );
+  if (!allowDrafts && pack.course.status !== "published") {
+    addSemanticError(
+      errors,
+      diagnostics,
+      courseId,
+      "status",
+      `Course "${courseId}" in a course pack must be published.`,
+      "publish the course or remove it from the course pack.",
+    );
   }
 
   for (const skill of pack.skills) {
-    if (skill.status !== "published") {
-      errors.push(`Skill "${skill.id}" in a course pack must be published.`);
+    if (!allowDrafts && skill.status !== "published") {
+      addSemanticError(
+        errors,
+        diagnostics,
+        skill.id,
+        "status",
+        `Skill "${skill.id}" in a course pack must be published.`,
+        "publish the skill or remove it from the course pack.",
+      );
     }
     if (!skill.courseIds.includes(courseId)) {
-      errors.push(`Skill "${skill.id}" must include course "${courseId}" in courseIds.`);
+      addSemanticError(
+        errors,
+        diagnostics,
+        skill.id,
+        "courseIds",
+        `Skill "${skill.id}" must include course "${courseId}" in courseIds.`,
+        "add the course ID to courseIds or move the skill to its associated course pack.",
+      );
     }
     const uniqueCourseIds = new Set(skill.courseIds);
     for (const skillCourseId of uniqueCourseIds) {
       if (skill.courseIds.filter((candidate) => candidate === skillCourseId).length > 1) {
-        errors.push(`Skill "${skill.id}" has duplicate course ID "${skillCourseId}".`);
+        addSemanticError(
+          errors,
+          diagnostics,
+          skill.id,
+          "courseIds",
+          `Skill "${skill.id}" has duplicate course ID "${skillCourseId}".`,
+          "remove duplicate course IDs from courseIds.",
+        );
       }
     }
     const uniqueTopicIds = new Set(skill.topicIds);
     for (const topicId of uniqueTopicIds) {
       if (skill.topicIds.filter((candidate) => candidate === topicId).length > 1) {
-        errors.push(`Skill "${skill.id}" has duplicate topic ID "${topicId}".`);
+        addSemanticError(
+          errors,
+          diagnostics,
+          skill.id,
+          "topicIds",
+          `Skill "${skill.id}" has duplicate topic ID "${topicId}".`,
+          "remove duplicate topic IDs from topicIds.",
+        );
       }
     }
-    if (!skill.topicIds.some((topicId) => topicIds.has(topicId))) {
-      errors.push(`Skill "${skill.id}" must reference a topic in course "${courseId}".`);
+    for (const skillCourseId of uniqueCourseIds) {
+      if (!courses.has(skillCourseId) && !failedEntities.get(skillCourseId)?.has("course")) {
+        addSemanticError(
+          errors,
+          diagnostics,
+          skill.id,
+          "courseIds",
+          `Skill "${skill.id}" references unknown course "${skillCourseId}"; provide the full content context to resolve cross-course references.`,
+          "correct courseIds or provide the full content context containing that course.",
+        );
+        continue;
+      }
+      const associatedCourse = courses.get(skillCourseId);
+      if (
+        skill.status === "published" &&
+        associatedCourse &&
+        associatedCourse.status !== "published"
+      ) {
+        addSemanticError(
+          errors,
+          diagnostics,
+          skill.id,
+          "courseIds",
+          `Published skill "${skill.id}" requires associated course "${skillCourseId}" to be published.`,
+          "publish the associated course or retire this skill.",
+        );
+      }
+      if (
+        !failedEntities.get(skillCourseId)?.has("course") &&
+        !skill.topicIds.some((topicId) => topicCourses.get(topicId) === skillCourseId)
+      ) {
+        addSemanticError(
+          errors,
+          diagnostics,
+          skill.id,
+          "topicIds",
+          `Skill "${skill.id}" must reference at least one topic in associated course "${skillCourseId}".`,
+          "add a topic from this associated course to topicIds.",
+        );
+      }
     }
-    if (uniqueCourseIds.size === 1) {
-      for (const topicId of skill.topicIds) {
-        if (!topicIds.has(topicId)) {
-          errors.push(
-            `Skill "${skill.id}" references unknown topic "${topicId}" in course "${courseId}".`,
-          );
-        }
+    for (const topicId of uniqueTopicIds) {
+      const topicCourseId = topicCourses.get(topicId);
+      if (
+        !topicCourseId &&
+        !failedEntities.get(topicId)?.has("topic") &&
+        !failedEntities.get(topicId)?.has("course")
+      ) {
+        addSemanticError(
+          errors,
+          diagnostics,
+          skill.id,
+          "topicIds",
+          `Skill "${skill.id}" references unknown topic "${topicId}" in its associated courses; correct topicIds or add that topic.`,
+          "correct topicIds or add the referenced topic to an associated course.",
+        );
+      } else if (topicCourseId && !uniqueCourseIds.has(topicCourseId)) {
+        addSemanticError(
+          errors,
+          diagnostics,
+          skill.id,
+          "topicIds",
+          `Skill "${skill.id}" topicIds references topic "${topicId}" outside its associated courses; correct topicIds.`,
+          "remove the topic from topicIds or add its owning course to courseIds.",
+        );
       }
     }
   }
@@ -314,13 +659,13 @@ function validatePackAgainstCatalog(
   rawPackInput: unknown,
   catalogInput: unknown,
   errors: string[],
-): ContentCatalog | undefined {
+): void {
   const parsed = CatalogSchema.safeParse(catalogInput);
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
       errors.push(`Catalog ${pathText(issue.path)}: ${issue.message}`);
     }
-    return undefined;
+    return;
   }
   const catalog = parsed.data;
   validateCatalogEntries(catalog, "Baseline", errors);
@@ -371,34 +716,27 @@ function validatePackAgainstCatalog(
       errors.push(`Changed tombstone "${tombstone.id}" must increase version above ${previous.version}.`);
     }
   }
-  return catalog;
 }
 
 function validateTombstoneReplacements(
   pack: CoursePack,
-  baseline: ContentCatalog | undefined,
   errors: string[],
+  allSkills: readonly Skill[] = pack.skills,
+  previousCatalog?: unknown,
+  diagnostics: StructuredValidationError[] = [],
 ): void {
   const publishedIds = new Set<string>();
-  if (pack.course.status === "published") {
-    publishedIds.add(pack.course.id);
-    for (const topic of pack.course.topics) {
-      publishedIds.add(topic.id);
-    }
-  }
-  for (const skill of pack.skills) {
+  for (const skill of allSkills) {
     if (skill.status === "published") {
       publishedIds.add(skill.id);
     }
   }
-  for (const exercise of pack.exercises) {
-    if (exercise.status === "published") {
-      publishedIds.add(exercise.id);
-    }
-  }
-  for (const entry of baseline?.entries ?? []) {
-    if (entry.status === "published") {
-      publishedIds.add(entry.id);
+  const catalog = previousCatalog === undefined ? undefined : CatalogSchema.safeParse(previousCatalog);
+  if (catalog?.success) {
+    for (const entry of catalog.data.entries) {
+      if (entry.status === "published") {
+        publishedIds.add(entry.id);
+      }
     }
   }
   for (const tombstone of pack.tombstones) {
@@ -408,8 +746,39 @@ function validateTombstoneReplacements(
     if (tombstone.replacedBy !== undefined && (
       tombstone.replacedBy === tombstone.id || !publishedIds.has(tombstone.replacedBy)
     )) {
-      errors.push(
-        `Tombstone "${tombstone.id}" replacement "${tombstone.replacedBy}" must reference a published item in the pack or baseline catalog that is not tombstoned in the current pack, and cannot reference itself.`,
+      addSemanticError(
+        errors,
+        diagnostics,
+        tombstone.id,
+        "replacedBy",
+        `Tombstone "${tombstone.id}" replacement "${tombstone.replacedBy}" must reference a published item that is different and not tombstoned in the current all-content set.`,
+        "set replacedBy to a different published item that is not tombstoned.",
+      );
+    }
+  }
+}
+
+function validateSkillReplacements(
+  skills: readonly Skill[],
+  errors: string[],
+  diagnostics: StructuredValidationError[],
+  failedEntities: FailedEntityKinds,
+): void {
+  const byId = new Map(skills.map((skill) => [skill.id, skill]));
+  for (const skill of skills) {
+    if (skill.status !== "retired" || skill.replacedBy === undefined) continue;
+    const replacement = byId.get(skill.replacedBy);
+    if (
+      skill.replacedBy === skill.id ||
+      (replacement?.status !== "published" && !failedEntities.get(skill.replacedBy)?.has("skill"))
+    ) {
+      addSemanticError(
+        errors,
+        diagnostics,
+        skill.id,
+        "replacedBy",
+        `Retired skill "${skill.id}" replacement "${skill.replacedBy}" must name a different published skill; replacement chains are not allowed.`,
+        "set replacedBy to a different currently published skill, not a retired skill.",
       );
     }
   }
@@ -519,33 +888,77 @@ function validatePreviousPack(
   }
 }
 
-export function validateCoursePack(
+export function validateCoursePackWithDiagnostics(
   input: unknown,
   previousCatalog?: unknown,
   previousPack?: unknown,
-): ValidationResult {
+  externalContext?: {
+    courses: readonly Course[];
+    skills: readonly Skill[];
+    exercises: readonly GuidedSlotsExercise[];
+    allowDrafts?: boolean;
+    incompleteExerciseFiles?: boolean;
+  },
+  failedEntities: FailedEntityKinds = new Map(),
+): DetailedValidationResult {
   const parsed = CoursePackSchema.safeParse(input);
   if (!parsed.success) {
-    return result(
-      parsed.error.issues.map((issue) => `${pathText(issue.path)}: ${issue.message}`),
-    );
+    const errors = parsed.error.issues.map((issue) => packIssueText(input, issue.path, issue.message));
+    return {
+      result: result(errors),
+      diagnostics: parsed.error.issues.map((issue, index) => ({
+        entityId: "",
+        field: pathText(issue.path),
+        message: errors[index] ?? issue.message,
+        fix: "correct this field to match the content schema.",
+      })),
+    };
   }
 
   const pack = parsed.data;
   const errors: string[] = [];
-  validatePackEntityIds(pack, errors);
-  validatePrerequisites(pack, errors);
-  validatePackReferences(pack, errors);
-  validateExercises(pack, errors);
-  let baseline: ContentCatalog | undefined;
+  const diagnostics: StructuredValidationError[] = [];
+  const allCourses = externalContext?.courses ?? [pack.course];
+  const allSkills = externalContext?.skills ?? pack.skills;
+  const allExercises = externalContext?.exercises ?? pack.exercises;
+  validatePackEntityIds(pack, errors, diagnostics);
+  validatePrerequisites(allSkills, errors, diagnostics, failedEntities);
+  validateSkillReplacements(allSkills, errors, diagnostics, failedEntities);
+  const allowDrafts = externalContext?.allowDrafts ?? false;
+  validatePackReferences(pack, errors, allCourses, allowDrafts, diagnostics, failedEntities);
+  validateExercises(
+    pack,
+    errors,
+    allSkills,
+    allExercises,
+    allowDrafts,
+    diagnostics,
+    failedEntities,
+    externalContext?.incompleteExerciseFiles,
+  );
   if (previousCatalog !== undefined) {
-    baseline = validatePackAgainstCatalog(pack, input, previousCatalog, errors);
+    validatePackAgainstCatalog(pack, input, previousCatalog, errors);
   }
-  validateTombstoneReplacements(pack, baseline, errors);
+  validateTombstoneReplacements(pack, errors, allSkills, previousCatalog, diagnostics);
   if (previousPack !== undefined) {
     validatePreviousPack(pack, input, previousPack, errors);
   }
-  return result(errors);
+  return { result: result(errors), diagnostics };
+}
+
+export function validateCoursePack(
+  input: unknown,
+  previousCatalog?: unknown,
+  previousPack?: unknown,
+  externalContext?: {
+    courses: readonly Course[];
+    skills: readonly Skill[];
+    exercises: readonly GuidedSlotsExercise[];
+    allowDrafts?: boolean;
+    incompleteExerciseFiles?: boolean;
+  },
+): ValidationResult {
+  return validateCoursePackWithDiagnostics(input, previousCatalog, previousPack, externalContext).result;
 }
 
 export function validateCatalogTransition(

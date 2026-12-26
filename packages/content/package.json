@@ -5,13 +5,16 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./validator": "./src/validator.ts"
+    "./validator": "./src/validator.ts",
+    "./directory-validator": "./src/directory-validator.ts"
   },
   "scripts": {
+    "content:validate": "node scripts/content-validate.mjs",
     "schema:export": "node scripts/export-json-schema.mjs"
   },
   "dependencies": {
     "@mathbff/domain": "^0.0.0",
+    "katex": "0.19.2",
     "zod": "4.6.7"
   }
 }

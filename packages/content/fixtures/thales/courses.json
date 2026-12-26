@@ -1,0 +1,15 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "3e-maths",
+    "version": 1,
+    "status": "published",
+    "title": "Mathématiques 3e",
+    "topics": [
+      {
+        "id": "thales",
+        "title": "Théorème de Thalès"
+      }
+    ]
+  }
+]

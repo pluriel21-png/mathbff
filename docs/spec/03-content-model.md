@@ -17,6 +17,8 @@ content/
 
 "Dedicated" does not mean private: it is public like the rest.
 
+**Proposal:** `courses.json` is an array of courses and each `skills/<courseId>.json` an array of skills, each listing that course in `courseIds`. An exercise file is named after its ID, and its stages may use skills of any course.
+
 ## Catalog and course packs
 
 `content/catalog.json` is committed. Building a pack from published content records each item's ID, version and content hash there; the validator compares the working files against it. **Proposal:** the file name and location.
@@ -25,7 +27,7 @@ The content hash is the SHA-256 of the item's JSON normalised to sorted keys and
 
 **Proposal:** the catalog is `{ "schemaVersion": 1, "entries": [{ "id", "version", "status", "contentHash" }] }`; a retired entry may add `replacedBy`.
 
-A course pack is one JSON file holding the course, its skills, its published exercises and retired tombstones, with a pack version number. **Proposal:** its fields are `schemaVersion`, `version`, `course`, `skills`, `exercises` and `tombstones`, and the pack builder increases `version` when the pack content changes. Flashcard, interactive-figure and dedicated packs are not yet specified.
+A course pack is one JSON file holding the course, its skills, its published exercises and retired tombstones, with a pack version number. **Proposal:** its fields are `schemaVersion`, `version`, `course`, `skills`, `exercises` and `tombstones`, and the pack builder increases `version` when the pack content changes. A pack need not be self-contained: prerequisites, the two-practice-item rule and `replacedBy` targets are checked across all content (owner decision). Flashcard, interactive-figure and dedicated packs are not yet specified.
 
 ## Numerical expressions
 
@@ -35,7 +37,7 @@ A course pack is one JSON file holding the course, its skills, its published exe
 
 - Course, topic, skill, exercise, flashcard and interactive-task IDs are lowercase kebab-case, permanent and unique across those content entities. A guided stage ID is unique within its exercise; its practice-item identity is the pair `(exerciseId, stageId)`. Slot IDs are unique within a stage; card and distractor IDs share a separate namespace unique within that stage. Figure element IDs are unique within a figure. Local IDs may use the casing shown in the figure examples. References resolve in their corresponding scope.
 - Each independently versioned content entity has `schemaVersion`, `id`, `version` (bump on any change) and `status`: `draft`, `published` or `retired`. Profiles use `code` rather than `id`, have a `version` and follow their own schema. Embedded elements inherit their containing entity's version and status.
-- Only published items are playable. Keep previously published IDs as retired tombstones in the content catalog and packs so references and history remain identifiable; a retired skill may name `replacedBy`. It names a published item other than itself: when a replacement is itself replaced, update every earlier `replacedBy` to the new item and increase those versions (owner decision). Never reuse a retired ID.
+- Only published items are playable. Published content is never physically deleted: to delete it, set its `status` to `retired`, increase its `version` and keep its file (owner decision). Content counts as published once it is committed with `status: published` on the current branch, or recorded in the catalog; drafts that never reached that state may be removed (owner decision). Keep previously published IDs as retired tombstones in the content catalog and packs so references and history remain identifiable; a retired skill may name `replacedBy`. It names a published item other than itself: when a replacement is itself replaced, update every earlier `replacedBy` to the new item and increase those versions (owner decision). Never reuse a retired ID.
 - A material change to what a published skill tests requires an owner decision, recorded with the change, about preserving the skill and history or retiring it and introducing a different skill ID. Never silently reinterpret or transfer past ratings.
 - `RichText`: a string; inline math between `$…$`, display math between `$$…$$`, `**bold**`, `*italic*`. No HTML, no links.
 - Assets are declarative figures. Raster images are not needed in v1.
@@ -165,4 +167,7 @@ See the [example](examples/p-7f3k.profile.json). The code is random (`p-` plus f
 - invalid figure references or expressions, or an interactive goal already satisfied at start;
 - a false `checks` assertion;
 - a previously published content ID absent from the current catalog, including its retired tombstones (regression guard);
+- a published ID in the catalog whose item is missing or back to `draft` (keep it published with a higher `version`, or retire it). A newly published item not yet in the catalog is allowed, because the pack build adds it. Likewise, a `retired` file with a higher `version` than its catalog entry, whether that entry says `published` or `retired` (for example to change `replacedBy`), is a pending update: the pack build updates the entry;
+- a physical deletion: a course, skill or exercise committed as `published` or `retired` on the current branch, or recorded in a catalog committed there, that is now missing. Other branches and stashes are not searched. An old file that cannot be read is searched for the IDs it still shows, with a warning (owner decisions). Outside a Git repository this check cannot run, and the validator says so (**Proposal**). History is read by path, so renaming the content folder loses it; this is an accepted limit (owner decision);
+- a published skill with a prerequisite that is not published, or a `replacedBy` that does not name a published skill;
 - a changed item whose `version` did not increase.

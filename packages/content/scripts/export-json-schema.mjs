@@ -3,16 +3,20 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import {
   CatalogSchema,
+  CoursesSchema,
   CoursePackSchema,
   CourseSchema,
   FigureSchema,
   GuidedSlotsExerciseSchema,
   SkillSchema,
+  SkillsSchema,
 } from "../src/schemas.ts";
 
 const schemas = [
   ["course", CourseSchema],
+  ["courses", CoursesSchema],
   ["skill", SkillSchema],
+  ["skills", SkillsSchema],
   ["guided-slots-exercise", GuidedSlotsExerciseSchema],
   ["figure", FigureSchema],
   ["content-catalog", CatalogSchema],

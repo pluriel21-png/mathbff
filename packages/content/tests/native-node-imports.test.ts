@@ -7,6 +7,7 @@ describe("native Node TypeScript imports", () => {
   it.each([
     ["content index", "./packages/content/src/index.ts"],
     ["content validator", "./packages/content/src/validator.ts"],
+    ["content directory validator", "./packages/content/src/directory-validator.ts"],
     ["domain index", "./packages/domain/src/index.ts"],
   ])("loads the %s entry point without a bundler", (_name, entryPoint) => {
     expect(() =>

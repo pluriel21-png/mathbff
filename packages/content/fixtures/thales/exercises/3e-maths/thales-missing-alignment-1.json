@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "type": "guided-slots",
+  "id": "thales-missing-alignment-1",
+  "version": 1,
+  "status": "published",
+  "statement": {
+    "title": "Choisir une méthode",
+    "text": "Dans le triangle $ABC$, $E$ appartient à $[AC]$ et $D$ est strictement à l'intérieur du triangle. Les droites $(DE)$ et $(BC)$ sont parallèles.",
+    "known": [],
+    "goal": "Les données permettent-elles de justifier la proportion $\\frac{AD}{AB} = \\frac{AE}{AC}$ à l'aide d'un théorème ? Justifier."
+  },
+  "stages": [
+    {
+      "id": "recognise",
+      "skillId": "thales-recognise",
+      "title": "Examiner les données",
+      "description": "Les données permettent-elles de justifier une proportion entre les côtés des triangles $ADE$ et $ABC$ à l'aide d'un théorème ?",
+      "solution": [
+        "$A$, $E$, $C$ sont alignés et $(DE)$ est parallèle à $(BC)$, mais $D$ est strictement à l'intérieur du triangle : $A$, $D$, $B$ ne sont pas alignés.",
+        "Les conditions ne permettent donc pas d'appliquer le théorème de Thalès aux triangles $ADE$ et $ABC$."
+      ],
+      "graphDescription": "Deux données conduisent à une conclusion.",
+      "edges": [["alignment", "conclusion"], ["position", "conclusion"]],
+      "slots": [
+        {
+          "id": "alignment",
+          "label": "Un alignement",
+          "accept": ["align"],
+          "fixed": "align",
+          "hints": [
+            "Observe où est placé $E$.",
+            "Quels points sont sur $[AC]$ ?",
+            "$A$, $E$, $C$ sont alignés."
+          ]
+        },
+        {
+          "id": "position",
+          "label": "La position de $D$",
+          "accept": ["not-aligned"],
+          "hints": [
+            "Relis où se trouve $D$.",
+            "$D$ est-il sur le côté $[AB]$ ou strictement à l'intérieur du triangle ?",
+            "$D$ est strictement à l'intérieur : $A$, $D$, $B$ ne sont pas alignés."
+          ]
+        },
+        {
+          "id": "conclusion",
+          "label": "La conclusion",
+          "accept": ["cannot-apply"],
+          "hints": [
+            "Vérifie les alignements nécessaires pour les deux triangles.",
+            "Le parallélisme suffit-il si $A$, $D$ et $B$ ne sont pas alignés ?",
+            "L'alignement de $A$, $D$, $B$ manque : on ne peut pas appliquer Thalès à ces triangles."
+          ]
+        }
+      ],
+      "cards": [
+        { "id": "align", "text": "$A$, $E$, $C$ sont alignés" },
+        { "id": "not-aligned", "text": "$A$, $D$, $B$ ne sont pas alignés" },
+        { "id": "cannot-apply", "text": "On ne peut pas appliquer Thalès aux triangles $ADE$ et $ABC$" }
+      ],
+      "distractorCount": 3,
+      "distractors": [
+        { "id": "aligned", "text": "$A$, $D$, $B$ sont alignés", "diagnostic": "Un point strictement à l'intérieur du triangle peut-il être sur la droite du côté $[AB]$ ?" },
+        { "id": "can-apply", "text": "On peut appliquer Thalès aux triangles $ADE$ et $ABC$", "diagnostic": "Vérifie les deux alignements, pas seulement le parallélisme." },
+        { "id": "wrong-align", "text": "$A$, $B$, $E$ sont alignés", "diagnostic": "L'énoncé place $E$ sur $[AC]$, pas sur la droite $(AB)$." }
+      ]
+    }
+  ],
+  "solution": [
+    "$A$, $E$, $C$ sont alignés et $(DE)$ est parallèle à $(BC)$, mais $D$ est strictement à l'intérieur du triangle : $A$, $D$, $B$ ne sont pas alignés.",
+    "On ne peut pas appliquer le théorème de Thalès aux triangles $ADE$ et $ABC$."
+  ]
+}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import katex from "katex";
 
 const entityIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const localIdPattern = /^[A-Za-z][A-Za-z0-9_-]*$/;
@@ -12,7 +13,165 @@ export const LocalIdSchema = z
   .regex(localIdPattern, "Use a local ID beginning with a letter and containing only letters, digits, _ or -.");
 
 export const ContentStatusSchema = z.enum(["draft", "published", "retired"]);
-const RichTextSchema = z.string().min(1, "RichText must not be empty.");
+
+const htmlElementNames = [
+  "a", "abbr", "address", "area", "article", "aside", "audio", "b", "base", "bdi", "bdo",
+  "blockquote", "body", "br", "button", "canvas", "caption", "cite", "code", "col", "colgroup",
+  "data", "datalist", "dd", "del", "details", "dfn", "dialog", "div", "dl", "dt", "em", "embed",
+  "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6",
+  "head", "header", "hgroup", "hr", "html", "i", "iframe", "img", "input", "ins", "kbd", "label",
+  "legend", "li", "link", "main", "map", "mark", "menu", "meta", "meter", "nav", "noscript",
+  "object", "ol", "optgroup", "option", "output", "p", "picture", "pre", "progress", "q", "rp",
+  "rt", "ruby", "s", "samp", "script", "search", "section", "select", "slot", "small", "source",
+  "span", "strong", "style", "sub", "summary", "sup", "table", "tbody", "td", "template",
+  "textarea", "tfoot", "th", "thead", "time", "title", "tr", "track", "u", "ul", "var", "video",
+  "wbr", "svg", "math", "path", "circle", "rect", "line", "polyline", "polygon", "g", "defs",
+  "use", "foreignObject",
+];
+const htmlTagPattern = new RegExp(
+  [
+    "<!--[\\s\\S]*?-->",
+    "<![a-z][^>]*>",
+    `</?(?:${htmlElementNames.join("|")})(?:\\s+[^<>]*?=[^<>]*?)?\\s*/?>`,
+    "</?[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\s+[^<>]*?=[^<>]*?)?\\s*/?>",
+  ].join("|"),
+  "i",
+);
+
+function validateRichText(value: string, addIssue: (message: string) => void): void {
+  let plainText = "";
+  let index = 0;
+  while (index < value.length) {
+    if (value[index] !== "$" || isEscaped(value, index)) {
+      plainText += value[index];
+      index += 1;
+      continue;
+    }
+
+    const delimiter = value.startsWith("$$", index) ? "$$" : "$";
+    const formulaStart = index + delimiter.length;
+    let closing = formulaStart;
+    while (closing < value.length) {
+      if (
+        value.startsWith(delimiter, closing) &&
+        !isEscaped(value, closing)
+      ) {
+        break;
+      }
+      closing += 1;
+    }
+    if (closing === value.length) {
+      addIssue(`Unclosed ${delimiter === "$$" ? "display" : "inline"} math delimiter; close it with ${delimiter}.`);
+      return;
+    }
+
+    const formula = value.slice(formulaStart, closing);
+    if (/\\(?:href|url)\b/.test(formula)) {
+      addIssue("Links are not allowed in RichText; remove the link command.");
+      return;
+    }
+    if (/\\includegraphics\b/.test(formula)) {
+      addIssue("The \\includegraphics command is not allowed in RichText; remove the command.");
+      return;
+    }
+    try {
+      katex.renderToString(formula, {
+        displayMode: delimiter === "$$",
+        throwOnError: true,
+        strict: "error",
+        trust: false,
+      });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      addIssue(`KaTeX cannot render this formula (${reason}); correct the formula.`);
+      return;
+    }
+    plainText += "\u0000";
+    index = closing + delimiter.length;
+  }
+
+  if (
+    hasMarkdownLink(plainText) ||
+    hasMarkdownReferenceLink(plainText) ||
+    /^\s*\[[^\]]+\]:\s*\S+/m.test(plainText) ||
+    /[a-z][a-z0-9+.-]*:\/\/\S+|\b(?:mailto|javascript|data):\s*\S+|www\.\S+/i.test(plainText)
+  ) {
+    addIssue("Links are not allowed in RichText; remove the link.");
+    return;
+  }
+  if (htmlTagPattern.test(plainText)) {
+    addIssue("HTML is not allowed in RichText; remove the tag.");
+  }
+}
+
+function hasMarkdownLink(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    if (value[index] !== "[" || isEscaped(value, index)) continue;
+    let bracketDepth = 1;
+    let cursor = index + 1;
+    while (cursor < value.length && bracketDepth > 0) {
+      if (!isEscaped(value, cursor)) {
+        if (value[cursor] === "[") bracketDepth += 1;
+        if (value[cursor] === "]") bracketDepth -= 1;
+      }
+      cursor += 1;
+    }
+    if (bracketDepth !== 0) continue;
+
+    if (value[cursor] !== "(") continue;
+    const destinationStart = cursor + 1;
+    let parenthesisDepth = 1;
+    cursor += 1;
+    while (cursor < value.length && parenthesisDepth > 0) {
+      if (!isEscaped(value, cursor)) {
+        if (value[cursor] === "(") parenthesisDepth += 1;
+        if (value[cursor] === ")") parenthesisDepth -= 1;
+      }
+      cursor += 1;
+    }
+    if (parenthesisDepth !== 0) continue;
+
+    const destination = value.slice(destinationStart, cursor - 1).trim();
+    const explicitDestination =
+      /^<[^\s<>]+>$/.test(destination) ||
+      /^[a-z][a-z0-9+.-]*:/i.test(destination) ||
+      /^(?:\/\/|\/|\.{1,2}\/|#|www\.)/i.test(destination) ||
+      /[\\/]/.test(destination) ||
+      /\.[a-z0-9]+(?:[?#].*)?$/i.test(destination) ||
+      /_[a-z0-9]/i.test(destination) ||
+      /[()]/.test(destination);
+    if (
+      destination.length > 0 &&
+      (explicitDestination || /^[^<>]+\s+["'][^"']*["']$/.test(destination))
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function hasMarkdownReferenceLink(value: string): boolean {
+  const references = /\[([^\]]+)\]\[([^\]]*)\]/g;
+  for (const match of value.matchAll(references)) {
+    const labels = [match[1] ?? "", match[2] ?? ""];
+    if (!labels.every((label) => /^[A-Z]+$/.test(label))) return true;
+  }
+  return false;
+}
+
+function isEscaped(value: string, index: number): boolean {
+  let slashes = 0;
+  for (let cursor = index - 1; cursor >= 0 && value[cursor] === "\\"; cursor -= 1) {
+    slashes += 1;
+  }
+  return slashes % 2 === 1;
+}
+
+const RichTextSchema = z.string().min(1, "RichText must not be empty.").superRefine((value, context) => {
+  validateRichText(value, (message) =>
+    context.addIssue({ code: "custom", message }),
+  );
+});
 
 const EntityFields = {
   schemaVersion: z.literal(1),
@@ -32,13 +191,29 @@ export const CourseSchema = z.strictObject({
   topics: z.array(CourseTopicSchema),
 });
 
-export const SkillSchema = z.strictObject({
-  ...EntityFields,
+export const CoursesSchema = z.array(CourseSchema);
+
+const SkillFields = {
+  schemaVersion: z.literal(1),
+  id: EntityIdSchema,
+  version: z.number().int().min(1, "Version must be a positive integer."),
   courseIds: z.array(EntityIdSchema).min(1),
   topicIds: z.array(EntityIdSchema).min(1),
   title: z.string().min(1),
   prerequisites: z.array(EntityIdSchema),
-});
+};
+
+export const SkillSchema = z.discriminatedUnion("status", [
+  z.strictObject({ ...SkillFields, status: z.literal("draft") }),
+  z.strictObject({ ...SkillFields, status: z.literal("published") }),
+  z.strictObject({
+    ...SkillFields,
+    status: z.literal("retired"),
+    replacedBy: EntityIdSchema.optional(),
+  }),
+]);
+
+export const SkillsSchema = z.array(SkillSchema);
 
 export const FigureElementKindSchema = z.enum([
   "point",
@@ -87,7 +262,7 @@ const DiagnosticSchema = z.union([
 export const GuidedSlotSchema = z.strictObject({
   id: LocalIdSchema,
   label: RichTextSchema,
-  accept: z.array(LocalIdSchema).min(1),
+  accept: z.array(LocalIdSchema).min(1, "A slot must accept at least one card ID."),
   fixed: LocalIdSchema.optional(),
   wide: z.boolean().optional(),
   hints: z.tuple([RichTextSchema, RichTextSchema, RichTextSchema], {
@@ -133,7 +308,7 @@ export const GuidedSlotsExerciseSchema = z.strictObject({
 
 const CatalogEntryFields = {
   id: EntityIdSchema,
-  version: z.number().int().min(1),
+  version: z.number().int().min(1, "Version must be a positive integer."),
   contentHash: z.string().regex(/^[a-f0-9]{64}$/, "Content hash must be a lowercase SHA-256 hex digest."),
 };
 
@@ -172,7 +347,9 @@ export const CoursePackSchema = z.strictObject({
 });
 
 export type Course = z.infer<typeof CourseSchema>;
+export type Courses = z.infer<typeof CoursesSchema>;
 export type Skill = z.infer<typeof SkillSchema>;
+export type Skills = z.infer<typeof SkillsSchema>;
 export type Figure = z.infer<typeof FigureSchema>;
 export type FigureElement = z.infer<typeof FigureElementSchema>;
 export type GuidedSlotsExercise = z.infer<typeof GuidedSlotsExerciseSchema>;

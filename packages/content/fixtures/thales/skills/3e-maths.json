@@ -1,0 +1,12 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "thales-recognise",
+    "version": 1,
+    "status": "published",
+    "courseIds": ["3e-maths"],
+    "topicIds": ["thales"],
+    "title": "Reconnaître une configuration de Thalès",
+    "prerequisites": []
+  }
+]

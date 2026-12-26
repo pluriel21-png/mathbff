@@ -30,6 +30,7 @@ The local CMS spike in [07](07-implementation-plan.md) tests a small representat
 - Three hints go from observation, to method, to answer.
 - Figures must match the data or say « Figure non nécessairement à l'échelle ».
 - Add `checks` for every numerical result.
+- Never delete a published item or its file; flag it `retired`.
 - Never put a name, school or personal detail in any file, ID or commit message, including dedicated content. Describe the need neutrally.
 
 ## Tooling to build

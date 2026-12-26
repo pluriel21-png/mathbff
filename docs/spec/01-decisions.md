@@ -55,6 +55,7 @@
 | Development agents | The app is developed with the custom agents in `.github/agents/` on the owner's GitHub Copilot Business or Enterprise plan. This does not change the content-authoring choice above |
 | Local Git | Agents may use a local Git repository with no remote, one commit per approved task |
 | Material skill changes | Owner decides case by case how to retain or retire the skill and its history |
+| Deleting content | Published content is never physically deleted, only logically: it is flagged `retired` and its file is kept. Content is published for this purpose once committed with status `published` on the current branch |
 | Language | French only |
 | Product name | MathBFF. The app identifier is still to be chosen, before M0 |
 | Visual style | The mockup's cream, green and terracotta style, serif titles and « tu » |

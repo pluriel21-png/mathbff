@@ -6,11 +6,13 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
   CatalogSchema,
+  CoursesSchema,
   CourseSchema,
   CoursePackSchema,
   FigureSchema,
   GuidedSlotsExerciseSchema,
   SkillSchema,
+  SkillsSchema,
 } from "../src/index.js";
 import { GuidedStageSchema } from "../src/schemas.js";
 import { hashContent, validateCatalogTransition, validateCoursePack } from "../src/validator.js";
@@ -115,7 +117,9 @@ describe("content schemas", () => {
   it("keeps every committed JSON Schema equal to its in-memory Zod export", () => {
     const schemas = [
       ["course", CourseSchema],
+      ["courses", CoursesSchema],
       ["skill", SkillSchema],
+      ["skills", SkillsSchema],
       ["guided-slots-exercise", GuidedSlotsExerciseSchema],
       ["figure", FigureSchema],
       ["content-catalog", CatalogSchema],
@@ -324,7 +328,23 @@ describe("content schemas", () => {
       courseIds: ["3e-maths", "1re-maths"],
       topicIds: ["thales", "functions"],
     };
-    expect(validateCoursePack({ ...pack, skills: [crossCourseSkill] }).valid).toBe(true);
+    const otherCourse = {
+      ...course,
+      id: "1re-maths",
+      topics: [{ id: "functions", title: "Fonctions" }],
+    };
+    expect(
+      validateCoursePack(
+        { ...pack, skills: [crossCourseSkill] },
+        undefined,
+        undefined,
+        {
+          courses: [CourseSchema.parse(course), CourseSchema.parse(otherCourse)],
+          skills: [SkillSchema.parse(crossCourseSkill)],
+          exercises: pack.exercises.map((item) => GuidedSlotsExerciseSchema.parse(item)),
+        },
+      ).valid,
+    ).toBe(true);
   });
 
   it("rejects a published skill with fewer than two practice items", () => {
@@ -572,6 +592,22 @@ describe("content schemas", () => {
       ],
     });
     expect(result.success).toBe(false);
+  });
+
+  it("allows a retired skill to name a replacement but rejects replacedBy on other statuses", () => {
+    const retiredSkill = SkillSchema.safeParse({
+      ...skill,
+      status: "retired",
+      version: 2,
+      replacedBy: "replacement-skill",
+    });
+    const publishedSkill = SkillSchema.safeParse({
+      ...skill,
+      replacedBy: "replacement-skill",
+    });
+
+    expect(retiredSkill.success).toBe(true);
+    expect(publishedSkill.success).toBe(false);
   });
 
   it("rejects catalog content changes without a version increase", () => {

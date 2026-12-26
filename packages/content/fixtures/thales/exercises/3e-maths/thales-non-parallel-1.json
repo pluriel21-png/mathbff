@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "type": "guided-slots",
+  "id": "thales-non-parallel-1",
+  "version": 1,
+  "status": "published",
+  "statement": {
+    "title": "Choisir une méthode",
+    "text": "Dans le triangle $ABC$, $D$ appartient à $[AB]$ et $E$ appartient à $[AC]$. Les droites $(DE)$ et $(BC)$ ne sont pas parallèles.",
+    "known": [],
+    "goal": "Les données permettent-elles de justifier la proportion $\\frac{AD}{AB} = \\frac{AE}{AC}$ à l'aide d'un théorème ? Justifier."
+  },
+  "stages": [
+    {
+      "id": "recognise",
+      "skillId": "thales-recognise",
+      "title": "Examiner les données",
+      "description": "Les données permettent-elles de justifier une proportion entre les côtés des triangles $ADE$ et $ABC$ à l'aide d'un théorème ?",
+      "solution": [
+        "$A$, $D$, $B$ sont alignés et $A$, $E$, $C$ sont alignés, mais $(DE)$ et $(BC)$ ne sont pas parallèles.",
+        "La condition de parallélisme n'est pas satisfaite : on ne peut pas appliquer le théorème de Thalès à cette configuration."
+      ],
+      "graphDescription": "Deux données conduisent à une conclusion.",
+      "edges": [["alignment", "conclusion"], ["lines", "conclusion"]],
+      "slots": [
+        {
+          "id": "alignment",
+          "label": "Les alignements",
+          "accept": ["align"],
+          "fixed": "align",
+          "hints": [
+            "Observe où sont placés $D$ et $E$.",
+            "Quels points sont sur $[AB]$ et quels points sont sur $[AC]$ ?",
+            "$A$, $D$, $B$ sont alignés et $A$, $E$, $C$ sont alignés."
+          ]
+        },
+        {
+          "id": "lines",
+          "label": "Les droites",
+          "accept": ["not-parallel"],
+          "hints": [
+            "Relis la donnée concernant les deux droites.",
+            "L'énoncé dit-il qu'elles sont parallèles ?",
+            "$(DE)$ et $(BC)$ ne sont pas parallèles."
+          ]
+        },
+        {
+          "id": "conclusion",
+          "label": "La conclusion",
+          "accept": ["cannot-apply"],
+          "hints": [
+            "Vérifie les conditions nécessaires au théorème.",
+            "Que faut-il pour les droites $(DE)$ et $(BC)$ ?",
+            "Le parallélisme manque : on ne peut pas appliquer Thalès ici."
+          ]
+        }
+      ],
+      "cards": [
+        { "id": "align", "text": "$A$, $D$, $B$ alignés et $A$, $E$, $C$ alignés" },
+        { "id": "not-parallel", "text": "$(DE)$ et $(BC)$ ne sont pas parallèles" },
+        { "id": "cannot-apply", "text": "On ne peut pas appliquer Thalès à cette configuration" }
+      ],
+      "distractorCount": 3,
+      "distractors": [
+        { "id": "parallel", "text": "$(DE)$ est parallèle à $(BC)$", "diagnostic": "Compare cette affirmation à la relation donnée dans l'énoncé." },
+        { "id": "can-apply", "text": "On peut appliquer Thalès à cette configuration", "diagnostic": "Les alignements suffisent-ils sans le parallélisme demandé ?" },
+        { "id": "wrong-align", "text": "$A$, $D$, $E$ sont alignés", "diagnostic": "L'énoncé place $D$ et $E$ sur deux côtés différents du triangle." }
+      ]
+    }
+  ],
+  "solution": [
+    "$A$, $D$, $B$ sont alignés et $A$, $E$, $C$ sont alignés, mais $(DE)$ et $(BC)$ ne sont pas parallèles.",
+    "Le théorème de Thalès ne s'applique donc pas à cette configuration."
+  ]
+}

@@ -2,6 +2,7 @@ export {
   CatalogEntrySchema,
   CatalogSchema,
   ContentStatusSchema,
+  CoursesSchema,
   CoursePackSchema,
   CourseSchema,
   CourseTopicSchema,
@@ -16,14 +17,17 @@ export {
   GuidedStageSchema,
   LocalIdSchema,
   SkillSchema,
+  SkillsSchema,
   TombstoneSchema,
 } from "./schemas.ts";
 export type {
   ContentCatalog,
   Course,
   CoursePack,
+  Courses,
   Figure,
   FigureElement,
   GuidedSlotsExercise,
   Skill,
+  Skills,
 } from "./schemas.ts";

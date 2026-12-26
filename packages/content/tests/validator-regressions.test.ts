@@ -1,7 +1,16 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import { validateCatalogTransition, validateCoursePack } from "../src/validator.js";
+import {
+  CourseSchema,
+  GuidedSlotsExerciseSchema,
+  SkillSchema,
+} from "../src/schemas.js";
+import {
+  validateCatalogTransition,
+  validateCoursePack,
+  validateCoursePackWithDiagnostics,
+} from "../src/validator.js";
 
 const coursePack = {
   schemaVersion: 1,
@@ -251,6 +260,65 @@ describe("catalog and tombstone regression checks", () => {
     expect(result.errors.join("\n")).toMatch(/replacement.*must reference a published item/i);
   });
 
+  it("does not cascade a replacedBy error when the replacement skill failed schema validation", () => {
+    const retiredSkill = {
+      ...coursePack.skills[0],
+      id: "retired-skill",
+      status: "retired",
+      replacedBy: "broken-skill",
+    };
+    const input = { ...coursePack, skills: [...coursePack.skills, retiredSkill] };
+    const failedEntities = new Map<
+      string,
+      ReadonlySet<"course" | "topic" | "skill" | "exercise">
+    >([["broken-skill", new Set(["skill"])]]);
+
+    const validation = validateCoursePackWithDiagnostics(
+      input,
+      undefined,
+      undefined,
+      undefined,
+      failedEntities,
+    );
+
+    expect(validation.result.errors.join("\n")).not.toMatch(/retired-skill.*replacement.*broken-skill/i);
+    expect(validation.diagnostics.some((diagnostic) => diagnostic.entityId === "retired-skill" && diagnostic.field === "replacedBy")).toBe(false);
+  });
+
+  it("reports a structured diagnostic when one fixed card is assigned to multiple slots", () => {
+    const exercise = makeExercise("exercise-duplicate-fixed-card", []);
+    const stage = exercise.stages[0]!;
+    const input = {
+      ...coursePack,
+      exercises: [
+        {
+          ...exercise,
+          stages: [
+            {
+              ...stage,
+              slots: [
+                ...stage.slots,
+                { ...stage.slots[0]!, id: "second-slot" },
+              ],
+            },
+          ],
+        },
+        coursePack.exercises[1],
+      ],
+    };
+
+    const validation = validateCoursePackWithDiagnostics(input);
+
+    expect(validation.diagnostics).toContainEqual(
+      expect.objectContaining({
+        entityId: "exercise-duplicate-fixed-card",
+        field: "stages.stage.slots.second-slot.fixed",
+        message: expect.stringMatching(/fixed card "answer" is assigned to more than one slot/i),
+        fix: expect.stringMatching(/assign each fixed card to only one slot/i),
+      }),
+    );
+  });
+
   it("accepts a replacement published in the current pack", () => {
     const input = {
       ...coursePack,
@@ -268,7 +336,7 @@ describe("catalog and tombstone regression checks", () => {
     expect(validateCoursePack(input).valid).toBe(true);
   });
 
-  it("accepts a replacement published in the baseline catalog", () => {
+  it("accepts a replacement only when its published skill is present in external content", () => {
     const catalog = {
       schemaVersion: 1,
       entries: [
@@ -293,7 +361,136 @@ describe("catalog and tombstone regression checks", () => {
       ],
     };
 
+    const replacementSkill = {
+      ...coursePack.skills[0],
+      id: "catalog-replacement",
+    };
+    const replacementExercises = ["replacement-practice-1", "replacement-practice-2"].map(
+      (id) => ({
+        ...makeExercise(id, []),
+        stages: makeExercise(id, []).stages.map((stage) => ({
+          ...stage,
+          skillId: "catalog-replacement",
+        })),
+      }),
+    );
+
+    expect(
+      validateCoursePack(input, catalog, undefined, {
+        courses: [CourseSchema.parse(coursePack.course)],
+        skills: [
+          ...coursePack.skills.map((item) => SkillSchema.parse(item)),
+          SkillSchema.parse(replacementSkill),
+        ],
+        exercises: [
+          ...coursePack.exercises.map((item) => GuidedSlotsExerciseSchema.parse(item)),
+          ...replacementExercises.map((item) => GuidedSlotsExerciseSchema.parse(item)),
+        ],
+      }).valid,
+    ).toBe(true);
+  });
+
+  it("accepts a replacement whose published status is known from the baseline catalog", () => {
+    const catalog = {
+      schemaVersion: 1,
+      entries: [
+        {
+          id: "catalog-only-replacement",
+          version: 1,
+          contentHash: "9".repeat(64),
+          status: "published",
+        },
+      ],
+    };
+    const input = {
+      ...coursePack,
+      tombstones: [
+        {
+          schemaVersion: 1,
+          id: "retired-item",
+          version: 2,
+          status: "retired",
+          replacedBy: "catalog-only-replacement",
+        },
+      ],
+    };
+
     expect(validateCoursePack(input, catalog).valid).toBe(true);
+  });
+
+  it("requires external content to resolve courses in a cross-course pack", () => {
+    const crossCoursePack = {
+      ...coursePack,
+      skills: [
+        {
+          ...coursePack.skills[0],
+          courseIds: ["course-test", "another-course"],
+          topicIds: ["topic-test", "another-topic"],
+        },
+      ],
+    };
+
+    const result = validateCoursePack(crossCoursePack);
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.join("\n")).toMatch(
+      /unknown course "another-course".*provide the full content context/i,
+    );
+  });
+
+  it("requires every prerequisite of a published skill to be published", () => {
+    const input = {
+      ...coursePack,
+      skills: [
+        ...coursePack.skills,
+        {
+          ...coursePack.skills[0],
+          id: "skill-with-draft-prerequisite",
+          prerequisites: ["draft-prerequisite"],
+        },
+        {
+          ...coursePack.skills[0],
+          id: "draft-prerequisite",
+          status: "draft",
+        },
+      ],
+    };
+
+    const result = validateCoursePack(input);
+
+    expect(result.errors.join("\n")).toMatch(
+      /published skill "skill-with-draft-prerequisite".*prerequisite "draft-prerequisite".*published/i,
+    );
+  });
+
+  it("validates each pack exercise even when external context supplies reference exercises", () => {
+    const draftExercise = {
+      ...makeExercise("draft-pack-exercise", ["1 == 2"]),
+      status: "draft",
+      stages: makeExercise("draft-pack-exercise", ["1 == 2"]).stages.map((stage) => ({
+        ...stage,
+        skillId: "unknown-pack-skill",
+      })),
+    };
+    const context = {
+      courses: [CourseSchema.parse(coursePack.course)],
+      skills: [SkillSchema.parse(coursePack.skills[0])],
+      exercises: coursePack.exercises.map((exercise) =>
+        GuidedSlotsExerciseSchema.parse(exercise),
+      ),
+    };
+
+    const result = validateCoursePack(
+      { ...coursePack, exercises: [draftExercise] },
+      undefined,
+      undefined,
+      context,
+    );
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.join("\n")).toMatch(/draft-pack-exercise.*must be published/i);
+    expect(result.errors.join("\n")).toMatch(/draft-pack-exercise.*unknown skill "unknown-pack-skill"/i);
+    expect(result.errors.join("\n")).toMatch(/draft-pack-exercise.*1 == 2.*false/i);
   });
 
   it("rejects a baseline replacement that is tombstoned in the current pack", () => {
