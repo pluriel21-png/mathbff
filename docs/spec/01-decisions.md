@@ -59,7 +59,10 @@
 | Parallel lines in figures | No symbol is drawn on a figure to show that lines are parallel, and the content format has no element for it; the text says it |
 | Removing from courses | A skill leaving a course without being retired, or a whole course being retired, is not handled yet |
 | Language | French only |
-| Product name | MathBFF. The app identifier is still to be chosen, before M0 |
+| Product name | MathBFF |
+| App identifier | `io.github.pluriel21-png.mathbff`; it decides where installed apps keep their data, so do not change it |
+| Repository | `pluriel21-png/mathbff` on GitHub, public |
+| Licence | GPL-3.0; third-party components keep their own licences |
 | Visual style | The mockup's cream, green and terracotta style, serif titles and « tu » |
 | Gender-neutral French | Say « sans aide », not the masculine « seul » |
 | Skill level | Never named to the learner; only the help shown changes |

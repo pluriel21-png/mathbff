@@ -2,17 +2,17 @@
 
 Do the milestones in order. The local CMS spike precedes and complements, but does not replace, the M0 distribution spike. Both retire risks that could change the architecture: if one fails, stop and ask the owner.
 
-Development uses a local Git repository with no remote (see [01](01-decisions.md)). The local CMS spike does not require creating a GitHub repository or publishing anything. The product name is MathBFF. Ask the owner for the GitHub account, repository name and app identifier before M0.
+Agents use a local Git repository and never push (see [01](01-decisions.md)). The local CMS spike does not require publishing anything. The product name is MathBFF; [01](01-decisions.md) records the GitHub repository and app identifier that M0 uses.
 
 ## M0-CMS. Local content-management spike
 
 Prove the file-based authoring workflow with a small illustrative guided exercise and only the supporting fixtures needed to exercise the applicable rules. Focus on the CMS, not on producing a chapter or proving pedagogical effectiveness. Reuse the specified stack and content model; implement only the representative slice needed for this spike. Do not modify the root mockups.
 
-- [ ] Use Copilot Free in VS Code to draft or revise an illustrative content file; the owner reviews it. Do not send learner progress or personal details to the agent.
+- [x] Use Copilot Free in VS Code to draft or revise an illustrative content file; the owner reviews it. Do not send learner progress or personal details to the agent.
 - [x] Validate the slice's schema, references, IDs and version changes. Show actionable errors for a broken reference and for changing a simulated published item without increasing its version.
 - [x] Preview the fixture locally in easy, intermediate and expert presentations, with card placement, « Vérifier », hints and solution. No rating or scheduling. A content edit is visible after validation without editing application code. Cards are placed by click and keyboard; drag and drop comes with M2 (owner decision).
 - [x] Preview every v1 figure element type. Propose the fields that [03](03-content-model.md) does not yet define and get the owner's approval before implementing them.
-- [ ] Preview an equation, a graph and a geometry figure. After setup, confirm that rendering works with the network disconnected and without executing code from content.
+- [x] Preview an equation, a graph and a geometry figure. After setup, confirm that rendering works with the network disconnected and without executing code from content.
 - [x] Simulate owner approval using local fixtures, build a local-only test pack, revise the content with a version increase and build a distinguishable revised pack preserving content identity. Use fixtures that satisfy the applicable publication rules. Use a fixture catalog, never `content/catalog.json`.
 - [x] Add focused regression checks: invalid content is rejected, and an unchanged fixture continues to preview correctly.
 

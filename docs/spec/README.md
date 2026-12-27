@@ -31,7 +31,7 @@ Examples: [exercise](examples/thales.exercise.json), [profile](examples/p-7f3k.p
 
 ## Ask the owner before
 
-- Creating the GitHub repository (name and account are not decided) or publishing anything.
-- Choosing the app identifier.
+- Publishing anything, or pushing to the GitHub repository ([01](01-decisions.md)).
+- Changing the app identifier.
 - Adding any paid service, account, server, telemetry or third-party data flow.
 - Changing anything marked **Owner** in [01-decisions.md](01-decisions.md).
