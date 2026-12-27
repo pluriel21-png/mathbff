@@ -3,6 +3,7 @@ node_modules/
 dist/
 build/
 target/
+app/src-tauri/gen/
 coverage/
 playwright-report/
 test-results/

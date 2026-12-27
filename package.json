@@ -25,6 +25,8 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace @mathbff/app",
+    "desktop:dev": "npm run desktop:dev --workspace @mathbff/app",
+    "desktop:build": "npm run desktop:build --workspace @mathbff/app",
     "content:preview": "npm run content:preview --workspace @mathbff/app --",
     "content:validate": "node packages/content/scripts/content-validate.mjs",
     "content:pack": "node packages/content/scripts/content-pack.mjs",
@@ -32,10 +34,14 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p packages/domain/tsconfig.json",
     "test": "vitest run",
     "test:ui": "playwright test",
-    "build": "npm run typecheck && npm run build --workspace @mathbff/app"
+    "build": "npm run typecheck && npm run build --workspace @mathbff/app",
+    "cargo:fmt:check": "cargo fmt --manifest-path app/src-tauri/Cargo.toml --all --check",
+    "cargo:clippy": "cargo clippy --locked --manifest-path app/src-tauri/Cargo.toml --all-targets -- -D warnings",
+    "cargo:test": "cargo test --locked --manifest-path app/src-tauri/Cargo.toml"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@tauri-apps/cli": "2.13.1",
     "@playwright/test": "1.66.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",

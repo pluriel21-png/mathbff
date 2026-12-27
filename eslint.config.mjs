@@ -21,6 +21,8 @@ export default tseslint.config(
       "**/dist/**",
       "**/node_modules/**",
       "**/coverage/**",
+      "app/src-tauri/gen/**",
+      "app/src-tauri/target/**",
       "playwright-report/**",
       "test-results/**",
     ],

@@ -34,6 +34,18 @@ The local content-management spike ([spec 07](docs/spec/07-implementation-plan.m
 
 To run the checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run test:ui`. The last needs `npx playwright install chromium webkit` once.
 
+## Desktop app
+
+M0 is building the Tauri shell in `app/src-tauri/`. It needs Rust 1.92 or later and, on macOS, Xcode.
+
+- `npm run desktop:dev` starts the desktop app for development. It uses the same port as the content preview.
+- `npm run desktop:build` builds the app and installer for this computer, into `app/src-tauri/target/release/bundle/`. Do not share a locally built file: it contains local folder paths.
+- `npm run cargo:fmt:check`, `npm run cargo:clippy` and `npm run cargo:test` check the Rust code.
+
+## Licence
+
+[GPL-3.0](LICENSE). Third-party components keep their own licences.
+
 ## Game design agents
 
 Six agents design and review learning experiences:

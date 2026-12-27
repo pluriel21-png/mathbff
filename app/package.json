@@ -1,10 +1,12 @@
 {
   "name": "@mathbff/app",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --strictPort",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
     "content:preview": "node scripts/content-preview.mjs"
