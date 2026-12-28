@@ -22,7 +22,7 @@ fn tauri_application_uses_product_identity_and_single_version_source() {
 }
 
 #[test]
-fn tauri_application_uses_a_strict_local_only_csp_without_capabilities() {
+fn tauri_application_uses_a_strict_local_only_csp_without_webview_capabilities() {
     let config = read_json("tauri.conf.json");
     let security = &config["app"]["security"];
     assert_eq!(config["app"]["withGlobalTauri"], false);
@@ -48,25 +48,20 @@ fn tauri_application_uses_a_strict_local_only_csp_without_capabilities() {
     let capabilities = security["capabilities"]
         .as_array()
         .expect("configured capabilities must be an array");
+    assert!(
+        capabilities.is_empty(),
+        "Rust-owned commands require no webview capability permissions"
+    );
     let capabilities_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("capabilities");
 
-    if capabilities.is_empty() {
-        assert!(
-            !capabilities_dir.exists()
-                || fs::read_dir(&capabilities_dir)
-                    .expect("capabilities directory must be readable")
-                    .next()
-                    .is_none(),
-            "an empty capabilities list implicitly includes every capability file"
-        );
-    } else {
-        for capability in capabilities {
-            assert!(
-                capability.is_string(),
-                "capabilities must be listed explicitly by identifier"
-            );
-        }
-    }
+    assert!(
+        !capabilities_dir.exists()
+            || fs::read_dir(&capabilities_dir)
+                .expect("capabilities directory must be readable")
+                .next()
+                .is_none(),
+        "an empty capabilities list must not implicitly include capability files"
+    );
 }
 
 #[test]

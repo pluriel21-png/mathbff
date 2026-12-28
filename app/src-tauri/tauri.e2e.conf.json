@@ -6,6 +6,7 @@
   },
   "app": {
     "withGlobalTauri": true,
+    "appDirectoriesOverride": "$TEMP/mathbff-e2e",
     "security": {
       "capabilities": [
         {

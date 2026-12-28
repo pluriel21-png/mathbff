@@ -1,6 +1,13 @@
+import type { BackupFolderProbe } from "@mathbff/domain";
+
+import BackupFolderProbePanel from "./BackupFolderProbePanel";
 import type { Figure } from "@mathbff/content";
 import FigureRenderer from "./preview/FigureRenderer";
 import RichText from "./preview/RichText";
+
+interface AppProps {
+  backupFolderProbe: BackupFolderProbe;
+}
 
 const thalesFigure = {
   boundingBox: [-1, 8, 11, -1],
@@ -20,7 +27,7 @@ const thalesFigure = {
   ],
 } satisfies Figure;
 
-export default function App() {
+export default function App({ backupFolderProbe }: AppProps) {
   return (
     <main className="spike-screen">
       <h1>Atelier de contenus</h1>
@@ -31,6 +38,7 @@ export default function App() {
           <RichText value={String.raw`$$\frac{AD}{AB} = \frac{AE}{AC}$$`} />
         </div>
         <FigureRenderer figure={thalesFigure} />
+        <BackupFolderProbePanel backupFolderProbe={backupFolderProbe} />
       </section>
     </main>
   );

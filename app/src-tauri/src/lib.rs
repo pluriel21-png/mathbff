@@ -1,6 +1,8 @@
 #[cfg(all(feature = "e2e", not(debug_assertions)))]
 compile_error!("the e2e feature is only supported in debug builds");
 
+mod backup_folder_probe;
+
 pub fn run() -> tauri::Result<()> {
     let builder = tauri::Builder::default().enable_macos_default_menu(false);
 
@@ -10,12 +12,18 @@ pub fn run() -> tauri::Result<()> {
         .plugin(tauri_plugin_wdio_webdriver::init());
 
     builder
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.handle().set_menu(french_macos_menu(app)?)?;
 
             Ok(())
         })
+        .invoke_handler(tauri::generate_handler![
+            backup_folder_probe::get_remembered_backup_folder,
+            backup_folder_probe::choose_backup_folder,
+            backup_folder_probe::probe_remembered_backup_folder,
+        ])
         .run(tauri::generate_context!())
 }
 

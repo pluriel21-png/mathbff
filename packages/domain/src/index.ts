@@ -19,4 +19,11 @@ export type {
   StagePresentation,
   WholeExerciseExpertPresentation,
 } from "./guided-slots.ts";
-export type { ContentRepository } from "./ports.ts";
+export { InMemoryBackupFolderProbe } from "./in-memory-backup-folder-probe.ts";
+export type { InMemoryBackupFolderProbeOptions } from "./in-memory-backup-folder-probe.ts";
+export type {
+  BackupFolderProbe,
+  BackupFolderProbeFailure,
+  BackupFolderProbeResult,
+  ContentRepository,
+} from "./ports.ts";

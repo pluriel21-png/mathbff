@@ -2,8 +2,17 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:net";
-import { basename } from "node:path";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
 import { throwHarnessFailures } from "./harness-failures.mjs";
 import { findUnapprovedResourceUrls } from "./resource-url-classifier.mjs";
 
@@ -53,6 +62,16 @@ async function assertEmbeddedDriverPortIsFree() {
 
 describe("MathBFF desktop WebDriver harness", () => {
   it("renders the French Thalès screen under CSP and exits cleanly", async () => {
+    const isolatedConfigDirectory = process.env.MATHBFF_E2E_CONFIG_DIR;
+    assert.ok(isolatedConfigDirectory, "WDIO must provide an isolated app config directory");
+
+    const settingsPath = join(isolatedConfigDirectory, "backup-folder.json");
+    assert.equal(
+      existsSync(settingsPath),
+      false,
+      "the E2E app config must start without remembered-folder settings",
+    );
+
     const appProcesses = mathBffProcessIds();
     assert.equal(
       appProcesses.length,
@@ -62,6 +81,8 @@ describe("MathBFF desktop WebDriver harness", () => {
         : "The WebDriver service must launch one MathBFF process",
     );
     const appPid = appProcesses[0];
+    let selectedFolder;
+    let untrustedFolder;
     let testFailed = false;
     let testError;
 
@@ -74,6 +95,85 @@ describe("MathBFF desktop WebDriver harness", () => {
 
       const paragraph = await browser.$("main p");
       assert.equal(await paragraph.getText(), "Préparation des outils locaux de MathBFF.");
+
+      const initialBackupState = await browser.tauri.execute(async ({ core }) => ({
+        rememberedFolder: await core.invoke("get_remembered_backup_folder"),
+        probeResult: await core.invoke("probe_remembered_backup_folder"),
+      }));
+      assert.deepEqual(initialBackupState, {
+        rememberedFolder: null,
+        probeResult: {
+          status: "failure",
+          reason: "no-folder-chosen",
+        },
+      });
+
+      selectedFolder = mkdtempSync(join(tmpdir(), "mathbff-wdio-selected-folder-"));
+      untrustedFolder = mkdtempSync(join(tmpdir(), "mathbff-wdio-untrusted-folder-"));
+      const unrelatedFile = join(selectedFolder, "keep.txt");
+      writeFileSync(unrelatedFile, "keep this file");
+
+      const pathArgumentResult = await browser.tauri.execute(
+        async ({ core }, folder) => {
+          try {
+            return {
+              rejected: false,
+              result: await core.invoke("probe_remembered_backup_folder", {
+                folder,
+              }),
+            };
+          } catch {
+            return { rejected: true };
+          }
+        },
+        untrustedFolder,
+      );
+      if (!pathArgumentResult.rejected) {
+        assert.deepEqual(pathArgumentResult.result, {
+          status: "failure",
+          reason: "no-folder-chosen",
+        });
+      }
+      assert.equal(existsSync(join(untrustedFolder, "math-trainer")), false);
+
+      mkdirSync(isolatedConfigDirectory, { recursive: true });
+      writeFileSync(
+        settingsPath,
+        JSON.stringify({ backupFolder: selectedFolder }),
+      );
+
+      const rememberedFolder = await browser.tauri.execute(({ core }) =>
+        core.invoke("get_remembered_backup_folder"),
+      );
+      assert.equal(rememberedFolder, selectedFolder);
+
+      const probeOutcome = await browser.tauri.execute(
+        async ({ core }, folder) => {
+          try {
+            return {
+              rejected: false,
+              result: await core.invoke("probe_remembered_backup_folder", {
+                folder,
+              }),
+            };
+          } catch {
+            return { rejected: true };
+          }
+        },
+        untrustedFolder,
+      );
+      const effectiveProbeResult = probeOutcome.rejected
+        ? await browser.tauri.execute(({ core }) =>
+            core.invoke("probe_remembered_backup_folder"),
+          )
+        : probeOutcome.result;
+      assert.deepEqual(effectiveProbeResult, { status: "success" });
+      assert.match(
+        readFileSync(join(selectedFolder, "math-trainer", "essai-mathbff.txt"), "utf8"),
+        /^Essai MathBFF du dossier de sauvegarde\.\nHorodatage UTC : .+\n$/,
+      );
+      assert.equal(existsSync(join(untrustedFolder, "math-trainer")), false);
+      assert.equal(readFileSync(unrelatedFile, "utf8"), "keep this file");
 
       const equation = await browser.$(".spike-equation .katex");
       await equation.waitForDisplayed();
@@ -196,6 +296,15 @@ describe("MathBFF desktop WebDriver harness", () => {
         await assertEmbeddedDriverPortIsFree();
       } catch (error) {
         cleanupErrors.push(error);
+      }
+      for (const temporaryFolder of [selectedFolder, untrustedFolder]) {
+        if (temporaryFolder) {
+          try {
+            rmSync(temporaryFolder, { recursive: true, force: true });
+          } catch (error) {
+            cleanupErrors.push(error);
+          }
+        }
       }
 
       throwHarnessFailures(testFailed, testError, cleanupErrors);
