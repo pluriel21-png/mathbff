@@ -7,7 +7,9 @@
     "dev": "vite --host 127.0.0.1 --strictPort",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
+    "desktop:test:build": "tauri build --debug --no-bundle --features e2e --config src-tauri/tauri.e2e.conf.json",
     "build": "vite build",
+    "build:e2e": "vite build --config vite.e2e.config.ts",
     "preview": "vite preview --host 127.0.0.1",
     "content:preview": "node scripts/content-preview.mjs"
   },
@@ -18,5 +20,8 @@
     "katex": "0.19.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/api": "2.13.0"
   }
 }

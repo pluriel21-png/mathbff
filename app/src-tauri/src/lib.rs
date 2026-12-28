@@ -1,6 +1,15 @@
+#[cfg(all(feature = "e2e", not(debug_assertions)))]
+compile_error!("the e2e feature is only supported in debug builds");
+
 pub fn run() -> tauri::Result<()> {
-    tauri::Builder::default()
-        .enable_macos_default_menu(false)
+    let builder = tauri::Builder::default().enable_macos_default_menu(false);
+
+    #[cfg(feature = "e2e")]
+    let builder = builder
+        .plugin(tauri_plugin_wdio::init())
+        .plugin(tauri_plugin_wdio_webdriver::init());
+
+    builder
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.handle().set_menu(french_macos_menu(app)?)?;

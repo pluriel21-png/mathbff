@@ -9,6 +9,7 @@ export default defineConfig({
       "app/src/**/*.test.{ts,tsx}",
       "packages/**/*.test.ts",
       "tests/config/**/*.test.ts",
+      "tests/desktop/*.test.mjs",
     ],
   },
 });
