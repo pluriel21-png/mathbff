@@ -1,10 +1,5 @@
 import { mergeConfig, type Plugin } from "vite";
-import { fileURLToPath } from "node:url";
 import config from "./vite.config.ts";
-
-const compatibilitySmokeEntry = fileURLToPath(
-  new URL("../tests/desktop/compatibility-smoke.mjs", import.meta.url),
-);
 
 const smokeScript = `
   const smoke = { cspViolations: [], resourceUrls: [] };
@@ -35,7 +30,7 @@ const testPlugin: Plugin = {
       return {
         html: html.replace(
           appEntry,
-          `<script type="module">await import("@wdio/tauri-plugin"); await import("@mathbff/desktop-smoke");</script>
+          `<script type="module">await import("@wdio/tauri-plugin");</script>
     ${appEntry}`,
         ),
         tags: [
@@ -59,10 +54,5 @@ const testPlugin: Plugin = {
 
 export default mergeConfig(config, {
   plugins: [testPlugin],
-  resolve: {
-    alias: {
-      "@mathbff/desktop-smoke": compatibilitySmokeEntry,
-    },
-  },
   build: { outDir: "dist-e2e" },
 });

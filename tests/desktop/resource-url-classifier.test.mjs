@@ -40,3 +40,12 @@ test("rejects remote origins and IPC-looking hostnames", () => {
     "http://evil.ipc.localhost/resource",
   ]);
 });
+
+test("rejects unrelated opaque-origin resources from a Tauri page", () => {
+  expect(
+    findUnapprovedResourceUrls(
+      ["file:///x", "asset://evil/a"],
+      "tauri://localhost",
+    ),
+  ).toEqual(["file:///x", "asset://evil/a"]);
+});

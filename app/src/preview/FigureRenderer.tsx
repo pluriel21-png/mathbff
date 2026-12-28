@@ -668,13 +668,13 @@ export default function FigureRenderer({ figure }: FigureRendererProps) {
     >
       <div className="figure-board" ref={boardHost} aria-hidden="true" hidden={error} />
       {error && (
-        <p className="figure-error" role="status" aria-live="polite">
+        <div className="figure-error" role="status" aria-live="polite">
           Cette figure ne peut pas être affichée. Vérifie les éléments et leurs références.
-        </p>
+        </div>
       )}
-      <p className="figure-description" aria-hidden="true">
+      <div className="figure-description" aria-hidden="true">
         <strong>Description de la figure :</strong> {figure.alt}
-      </p>
+      </div>
       {!error && sliders.length > 0 && (
         <fieldset className="figure-controls">
           <legend>Curseurs de la figure</legend>
@@ -738,9 +738,9 @@ export default function FigureRenderer({ figure }: FigureRendererProps) {
           ))}
         </fieldset>
       )}
-      <p className="figure-live" role="status" aria-live="polite">
+      <div className="figure-live" role="status" aria-live="polite">
         {liveMessage}
-      </p>
+      </div>
       {figure.caption && (
         <figcaption className="figure-caption" id={`${generatedId}-caption`}>
           {figure.caption}

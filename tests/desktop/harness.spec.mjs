@@ -52,7 +52,7 @@ async function assertEmbeddedDriverPortIsFree() {
 }
 
 describe("MathBFF desktop WebDriver harness", () => {
-  it("renders the bundled French screen under CSP and exits cleanly", async () => {
+  it("renders the French Thalès screen under CSP and exits cleanly", async () => {
     const appProcesses = mathBffProcessIds();
     assert.equal(
       appProcesses.length,
@@ -75,8 +75,19 @@ describe("MathBFF desktop WebDriver harness", () => {
       const paragraph = await browser.$("main p");
       assert.equal(await paragraph.getText(), "Préparation des outils locaux de MathBFF.");
 
-      const initialWebviewState = await browser.execute(() => {
+      const equation = await browser.$(".spike-equation .katex");
+      await equation.waitForDisplayed();
+      await browser.$(".figure-board svg").waitForDisplayed();
+
+      const initialWebviewState = await browser.execute(async () => {
+        await document.fonts.ready;
+
         const smoke = window.__mathBffDesktopSmoke;
+        const equationElement = document.querySelector(".spike-equation .katex");
+        const figure = document.querySelector(".figure-renderer");
+        const figureBoard = document.querySelector(".figure-board");
+        const svg = figureBoard?.querySelector("svg");
+
         return {
           language: document.documentElement.lang,
           pageOrigin: location.origin,
@@ -85,11 +96,47 @@ describe("MathBFF desktop WebDriver harness", () => {
             ...(smoke?.resourceUrls ?? []),
             ...performance.getEntriesByType("resource").map((entry) => entry.name),
           ],
+          equationRendered: Boolean(
+            equationElement?.querySelector(".katex-html .mfrac"),
+          ),
+          equationFontFamily: equationElement
+            ? getComputedStyle(equationElement).fontFamily
+            : null,
+          loadedKaTeXFonts: [...document.fonts]
+            .filter(
+              (fontFace) =>
+                fontFace.family === "KaTeX_Main" && fontFace.status === "loaded",
+            )
+            .map((fontFace) => fontFace.family),
+          figureLabel: figure?.getAttribute("aria-label") ?? null,
+          figureSvgCount: figureBoard?.querySelectorAll("svg").length ?? 0,
+          figureSvgLabels: [
+            ...(svg?.querySelectorAll("text") ?? []),
+          ]
+            .map((label) => label.textContent?.trim() ?? "")
+            .filter(Boolean),
           bridgeLoaded: typeof window.wdioTauri?.waitForInit === "function",
         };
       });
       assert.equal(initialWebviewState.language, "fr");
       assert.deepEqual(initialWebviewState.cspViolations, []);
+      assert.equal(initialWebviewState.equationRendered, true);
+      assert.match(initialWebviewState.equationFontFamily, /KaTeX_Main/);
+      assert.ok(
+        initialWebviewState.loadedKaTeXFonts.includes("KaTeX_Main"),
+        "KaTeX_Main must be loaded before asserting CSP compatibility",
+      );
+      assert.equal(
+        initialWebviewState.figureLabel,
+        "Triangle ABC ; D sur [AB], E sur [AC], (DE) est parallèle à (BC).",
+      );
+      assert.ok(initialWebviewState.figureSvgCount > 0);
+      for (const label of ["A", "B", "C", "D", "E"]) {
+        assert.ok(
+          initialWebviewState.figureSvgLabels.includes(label),
+          `The JSXGraph SVG must render label ${label}`,
+        );
+      }
       assert.deepEqual(
         findUnapprovedResourceUrls(
           initialWebviewState.resourceUrls,
@@ -98,14 +145,6 @@ describe("MathBFF desktop WebDriver harness", () => {
         [],
       );
       assert.equal(initialWebviewState.bridgeLoaded, true);
-
-      const compatibility = await browser.execute(
-        () => window.__mathBffDesktopSmoke.compatibility ?? null,
-      );
-      assert.deepEqual(compatibility, {
-        katexRendered: true,
-        jsxgraphRendered: true,
-      });
 
       const evalAttempt = await browser.execute(() => {
         try {

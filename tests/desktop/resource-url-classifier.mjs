@@ -3,6 +3,7 @@ const ipcOrigin = "http://ipc.localhost";
 
 export function findUnapprovedResourceUrls(resourceUrls, pageOrigin) {
   const pageUrl = new URL(pageOrigin);
+  const pageHasTupleOrigin = pageUrl.origin !== "null";
 
   return resourceUrls.filter((resourceUrl) => {
     let resource;
@@ -13,9 +14,14 @@ export function findUnapprovedResourceUrls(resourceUrls, pageOrigin) {
       return true;
     }
 
+    const sameOrigin =
+      pageHasTupleOrigin &&
+      resource.origin !== "null" &&
+      resource.origin === pageUrl.origin;
+
     return (
       !permittedSchemes.has(resource.protocol) &&
-      resource.origin !== pageUrl.origin &&
+      !sameOrigin &&
       resource.origin !== ipcOrigin
     );
   });
