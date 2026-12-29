@@ -11,14 +11,14 @@ pub fn run() -> tauri::Result<()> {
         .plugin(tauri_plugin_wdio::init())
         .plugin(tauri_plugin_wdio_webdriver::init());
 
+    #[cfg(target_os = "macos")]
+    let builder = builder.setup(|app| {
+        app.handle().set_menu(french_macos_menu(app)?)?;
+        Ok(())
+    });
+
     builder
         .plugin(tauri_plugin_dialog::init())
-        .setup(|app| {
-            #[cfg(target_os = "macos")]
-            app.handle().set_menu(french_macos_menu(app)?)?;
-
-            Ok(())
-        })
         .invoke_handler(tauri::generate_handler![
             backup_folder_probe::get_remembered_backup_folder,
             backup_folder_probe::choose_backup_folder,

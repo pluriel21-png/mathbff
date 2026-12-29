@@ -38,6 +38,9 @@ export default tseslint.config(
         ...globals.node,
       },
     },
+    rules: {
+      "no-alert": "error",
+    },
   },
   {
     files: ["packages/domain/**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts}"],
