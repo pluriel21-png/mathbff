@@ -225,10 +225,10 @@ fn updater_release_configuration_uses_https_and_the_embedded_public_key() {
 }
 
 #[test]
-fn release_overlay_enables_update_artifacts_without_replacing_the_update_key() {
+fn release_overlay_disables_automatic_updater_artifacts_for_isolated_signing() {
     let overlay = read_json("tauri.release.conf.json");
 
-    assert_eq!(overlay["bundle"]["createUpdaterArtifacts"], true);
+    assert_eq!(overlay["bundle"]["createUpdaterArtifacts"], false);
     assert!(
         overlay["plugins"]["updater"]["pubkey"].is_null(),
         "the release overlay must inherit the reviewed public key"

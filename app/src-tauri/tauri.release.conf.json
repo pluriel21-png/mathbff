@@ -1,6 +1,12 @@
 {
   "$schema": "./gen/schemas/desktop-schema.json",
+  "build": {
+    "beforeBuildCommand": "npm run build && npm run third-party-notices"
+  },
   "bundle": {
-    "createUpdaterArtifacts": true
+    "resources": {
+      "resources/THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    },
+    "createUpdaterArtifacts": false
   }
 }

@@ -5,6 +5,7 @@ app/dist-e2e/
 build/
 target/
 app/src-tauri/gen/
+app/src-tauri/resources/THIRD-PARTY-NOTICES.txt
 coverage/
 playwright-report/
 test-results/

@@ -11,6 +11,7 @@
     "desktop:test:build": "tauri build --debug --no-bundle --features e2e --config src-tauri/tauri.e2e.conf.json",
     "build": "vite build",
     "build:e2e": "vite build --config vite.e2e.config.ts",
+    "third-party-notices": "node ../scripts/third-party-notices.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "content:preview": "node scripts/content-preview.mjs"
   },

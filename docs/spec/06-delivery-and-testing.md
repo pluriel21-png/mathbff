@@ -28,7 +28,7 @@ A content change that needs new app behaviour raises `minAppVersion`; publish th
 
 ## Keys
 
-Two minisign-type key pairs: app updates and content index. Private keys live in GitHub Actions secrets **and** an offline backup held by the owner. Losing the app key means installed apps can no longer update. Never commit them. Signing jobs run only on the protected branch and tags, never on pull requests from forks.
+Two minisign-type key pairs: app updates and content index. Private keys live in GitHub Actions secrets **and** an offline backup held by the owner. Losing the app key means installed apps can no longer update. Never commit them. Signing jobs run only on the protected branch and tags, never on pull requests from forks. Signing runs in its own job, after the builds, which runs no dependency code other than the signing tool; its secrets live in a GitHub environment that needs the owner's approval.
 
 ## Regression tests
 

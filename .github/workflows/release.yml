@@ -1,0 +1,276 @@
+name: App release
+
+on:
+  push:
+    tags:
+      - app-v*
+
+permissions: {}
+
+jobs:
+  validate-tag:
+    name: Validate release tag and source branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Check tag, app and Cargo versions
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: node scripts/check-release-version.mjs
+
+      - name: Confirm the tag points to protected main history
+        shell: bash
+        run: |
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main
+
+  ci:
+    name: All CI checks
+    needs: validate-tag
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  macos-universal:
+    name: Build unsigned universal macOS app and first-install DMG
+    needs:
+      - validate-tag
+      - ci
+    if: github.repository == 'pluriel21-png/mathbff' && startsWith(github.ref, 'refs/tags/app-v')
+    runs-on: macos-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Install Node dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts
+
+      - name: Install pinned Rust toolchain and universal targets
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal
+          rustup default 1.100.0
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin --toolchain 1.100.0
+
+      - name: Build unsigned universal app and first-install DMG
+        run: npm run desktop:build --workspace @mathbff/app -- --target universal-apple-darwin --config src-tauri/tauri.release.conf.json --bundles app,dmg
+
+      - name: Stage unsigned updater archive and DMG
+        run: node scripts/stage-release-assets.mjs macos
+
+      - name: Upload unsigned macOS release assets
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-unsigned
+          path: app/src-tauri/target/release-assets/macos/
+          if-no-files-found: error
+          retention-days: 7
+
+  windows-nsis:
+    name: Build unsigned per-user Windows NSIS installer
+    needs:
+      - validate-tag
+      - ci
+    if: github.repository == 'pluriel21-png/mathbff' && startsWith(github.ref, 'refs/tags/app-v')
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Install Node dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts
+
+      - name: Install pinned Rust toolchain
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal
+          rustup default 1.100.0
+          rustup target add x86_64-pc-windows-msvc --toolchain 1.100.0
+
+      - name: Build unsigned per-user NSIS installer
+        run: npm run desktop:build --workspace @mathbff/app -- --config src-tauri/tauri.release.conf.json --bundles nsis
+
+      - name: Stage unsigned NSIS installer
+        run: node scripts/stage-release-assets.mjs windows
+
+      - name: Upload unsigned Windows release assets
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-unsigned
+          path: app/src-tauri/target/release-assets/windows/
+          if-no-files-found: error
+          retention-days: 7
+
+  sign:
+    name: Sign updater artifacts
+    needs:
+      - validate-tag
+      - macos-universal
+      - windows-nsis
+    if: github.repository == 'pluriel21-png/mathbff' && startsWith(github.ref, 'refs/tags/app-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: release
+    permissions:
+      contents: read
+    steps:
+      - name: Check out signing metadata and scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Install only the pinned Tauri CLI without lifecycle scripts
+        run: npm ci --ignore-scripts --prefix scripts/release-sign
+
+      - name: Download unsigned macOS assets
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos-unsigned
+          path: signed-assets/macos
+
+      - name: Download unsigned Windows assets
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-unsigned
+          path: signed-assets/windows
+
+      - name: Verify unsigned build hashes before signing
+        run: |
+          node scripts/stage-release-assets.mjs verify-unsigned macos signed-assets/macos
+          node scripts/stage-release-assets.mjs verify-unsigned windows signed-assets/windows
+
+      - name: Sign updater artifacts
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          cli_path="scripts/release-sign/node_modules/@tauri-apps/cli/tauri.js"
+          app_version="${RELEASE_TAG#app-v}"
+          node "$cli_path" signer sign --app-version "$app_version" signed-assets/macos/MathBFF-macos-universal.app.tar.gz
+          node "$cli_path" signer sign --app-version "$app_version" signed-assets/windows/MathBFF-windows-x86_64-setup.exe
+
+      - name: Refresh signed asset hashes
+        run: |
+          node scripts/stage-release-assets.mjs refresh-checksums macos signed-assets/macos
+          node scripts/stage-release-assets.mjs refresh-checksums windows signed-assets/windows
+
+      - name: Upload signed macOS release assets
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-signed
+          path: signed-assets/macos/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload signed Windows release assets
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-signed
+          path: signed-assets/windows/
+          if-no-files-found: error
+          retention-days: 7
+
+  draft-release:
+    name: Create or refresh draft release
+    needs: sign
+    if: github.repository == 'pluriel21-png/mathbff' && startsWith(github.ref, 'refs/tags/app-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out release scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Download signed macOS artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos-signed
+          path: release-macos-assets
+
+      - name: Download signed Windows artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-signed
+          path: release-windows-assets
+
+      - name: Verify hashes and signatures; create the single updater manifest
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_REPOSITORY: ${{ github.repository }}
+        run: node scripts/release-manifest.mjs release-assets release-macos-assets release-windows-assets
+
+      - name: Create or refresh the non-prerelease draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          mapfile -t release_assets < <(find release-assets -maxdepth 1 -type f -print | sort)
+          if [ "${#release_assets[@]}" -eq 0 ]; then
+            echo "No release assets were staged."
+            exit 1
+          fi
+
+          if release_state="$(gh release view "$RELEASE_TAG" --json isDraft,isPrerelease --jq 'if .isDraft and (.isPrerelease | not) then "draft" else "other" end' 2>/dev/null)"; then
+            if [ "$release_state" != "draft" ]; then
+              echo "Refusing to overwrite an existing published or prerelease release."
+              exit 1
+            fi
+            gh release upload "$RELEASE_TAG" "${release_assets[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${release_assets[@]}" --draft --verify-tag --title "MathBFF $RELEASE_TAG" --notes "Version $RELEASE_TAG. Brouillon à vérifier avant publication."
+          fi

@@ -1,0 +1,9 @@
+{
+  "name": "mathbff-release-signer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}
