@@ -20,6 +20,7 @@ export function contentPreviewPlugin(
   options: ContentPreviewPluginOptions = {},
 ): Plugin {
   const directory = path.resolve(options.directory ?? defaultContentDirectory);
+  let reloadTimer: ReturnType<typeof setTimeout> | undefined;
 
   return {
     name: "mathbff-content-preview",
@@ -43,16 +44,27 @@ export function contentPreviewPlugin(
         ) {
           return;
         }
-        const clientGraph = server.environments.client.moduleGraph;
-        const module = clientGraph.getModuleById(resolvedVirtualModule);
-        if (module) clientGraph.invalidateModule(module);
-        server.ws.send({ type: "full-reload" });
+        if (reloadTimer) clearTimeout(reloadTimer);
+        // Wait beyond Chokidar's 50 ms per-path change throttle so reload reads the final write.
+        reloadTimer = setTimeout(() => {
+          reloadTimer = undefined;
+          const clientGraph = server.environments.client.moduleGraph;
+          const module = clientGraph.getModuleById(resolvedVirtualModule);
+          if (module) clientGraph.invalidateModule(module);
+          server.ws.send({ type: "full-reload" });
+        }, 100);
       };
       server.watcher.on("add", reloadPreview);
       server.watcher.on("change", reloadPreview);
       server.watcher.on("unlink", reloadPreview);
       server.watcher.on("addDir", reloadPreview);
       server.watcher.on("unlinkDir", reloadPreview);
+    },
+    closeServer() {
+      if (reloadTimer) {
+        clearTimeout(reloadTimer);
+        reloadTimer = undefined;
+      }
     },
   };
 }

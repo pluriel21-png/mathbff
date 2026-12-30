@@ -41,7 +41,7 @@ Two minisign-type key pairs: app updates and content index. Private keys live in
 | Storage | `cargo test` | atomic multi-skill ratings and independent-success reports, seen-topic and introduction persistence, migrations from a fixture database of every released version, consistent backups, confirmed restore and recovery after interruption |
 | Compatibility | Vitest | old content and backup fixtures still load |
 | UI | Playwright, Chromium and WebKit | mockup's applicable guided interactions, easy/intermediate/expert modes, rating guidance and independence self-report, topic marking, mixed levels, whole expert weakest-step rating, flashcard, figure, keyboard use, figure screenshots |
-| Desktop | WebdriverIO `@wdio/tauri-service` embedded provider on macOS and Windows | launch, rate, restart, progress kept, backup written. Restrict its test plugin to test builds |
+| Desktop | WebdriverIO `@wdio/tauri-service` embedded provider on macOS and Windows | launch, rate, restart, progress kept, backup written. Restrict its test plugin to test builds. Check the CSP from a script of the page itself: on Windows, scripts injected by the driver are not subject to it |
 | Release | manual checklist | clean install, update from previous version, offline use, cloud folder |
 
 On each pull request: lint, type-check, unit, content, UI. Before a release: all of it. Every fixed bug gets a test.

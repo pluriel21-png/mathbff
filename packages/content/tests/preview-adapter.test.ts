@@ -73,6 +73,31 @@ function waitForFileEvent(
   });
 }
 
+type ServedModule = { status: number; body: string };
+
+async function waitForServedModule(
+  fetchModule: () => Promise<ServedModule>,
+  step: string,
+  predicate: (body: string) => boolean,
+): Promise<string> {
+  const deadline = Date.now() + 5000;
+  let latestResponse = "No response received.";
+
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetchModule();
+      latestResponse = `HTTP ${response.status}\n${response.body}`;
+      if (response.status === 200 && predicate(response.body)) return response.body;
+    } catch (error) {
+      latestResponse = `Request failed: ${String(error)}`;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+
+  throw new Error(`Timed out waiting for ${step}. Last served module:\n${latestResponse}`);
+}
+
 function waitForWatcherReady(
   server: Awaited<ReturnType<typeof createServer>>,
 ): Promise<void> {
@@ -198,7 +223,7 @@ it("serves a virtual module and reloads its content for added and removed exerci
       afterEdit.content?.exercises.find(({ id }) => id === "thales-figure-all-kinds-draft")
         ?.statement.title,
     ).toBe("Figure modifiée après validation");
-    expect(reload).toHaveBeenNthCalledWith(1, { type: "full-reload" });
+    await vi.waitFor(() => expect(reload).toHaveBeenNthCalledWith(1, { type: "full-reload" }));
 
     const exercise = JSON.parse(readFileSync(sourceFile, "utf8")) as Record<string, unknown>;
     exercise.id = "preview-added-draft";
@@ -211,7 +236,7 @@ it("serves a virtual module and reloads its content for added and removed exerci
     expect(currentPayload.content?.exercises.map(({ id }) => id)).toContain(
       "preview-added-draft",
     );
-    expect(reload).toHaveBeenNthCalledWith(2, { type: "full-reload" });
+    await vi.waitFor(() => expect(reload).toHaveBeenNthCalledWith(2, { type: "full-reload" }));
 
     const removeEvent = waitForFileEvent(server, "unlink", addedFile);
     rmSync(addedFile);
@@ -221,7 +246,7 @@ it("serves a virtual module and reloads its content for added and removed exerci
     expect(afterRemove.content?.exercises.map(({ id }) => id)).not.toContain(
       "preview-added-draft",
     );
-    expect(reload).toHaveBeenNthCalledWith(3, { type: "full-reload" });
+    await vi.waitFor(() => expect(reload).toHaveBeenNthCalledWith(3, { type: "full-reload" }));
   } finally {
     await server.close();
   }
@@ -250,11 +275,12 @@ it("serves validated edits and actionable invalid-edit errors through a real Vit
     const moduleUrl = `http://127.0.0.1:${address.port}/@id/__x00__virtual:mathbff-content-preview`;
     const fetchModule = async () => {
       const response = await fetch(moduleUrl);
-      expect(response.ok).toBe(true);
-      return response.text();
+      return { status: response.status, body: await response.text() };
     };
 
-    expect(await fetchModule()).toContain("thales-figure-all-kinds-draft");
+    const initialModule = await fetchModule();
+    expect(initialModule.status).toBe(200);
+    expect(initialModule.body).toContain("thales-figure-all-kinds-draft");
 
     const sourceFile = path.join(
       directory,
@@ -264,31 +290,201 @@ it("serves validated edits and actionable invalid-edit errors through a real Vit
       statement: { title: string };
     } & Record<string, unknown>;
     const updatedTitle = "Édition validée servie par Vite";
-    const editEvent = waitForFileEvent(server, "change", sourceFile);
     edited.statement.title = updatedTitle;
     writeFileSync(sourceFile, `${JSON.stringify(edited)}\n`);
-    await editEvent;
+    await waitForServedModule(fetchModule, "the validated edit", (body) =>
+      body.includes(updatedTitle),
+    );
 
-    expect(await fetchModule()).toContain(updatedTitle);
-
-    const invalidEditEvent = waitForFileEvent(server, "change", sourceFile);
     writeFileSync(sourceFile, "{");
-    await invalidEditEvent;
-
-    const invalidModule = await fetchModule();
+    const invalidModule = await waitForServedModule(
+      fetchModule,
+      "the actionable invalid-edit result",
+      (body) => body.includes('"valid":false') && body.includes("cannot parse JSON"),
+    );
     expect(invalidModule).toContain('"valid":false');
     expect(invalidModule).toContain("cannot parse JSON");
     expect(invalidModule).not.toContain(updatedTitle);
 
-    const recoveryEvent = waitForFileEvent(server, "change", sourceFile);
     edited.statement.title = "Édition rétablie après une écriture interrompue";
     writeFileSync(sourceFile, `${JSON.stringify(edited)}\n`);
-    await recoveryEvent;
-
-    const recoveredModule = await fetchModule();
+    const recoveredModule = await waitForServedModule(
+      fetchModule,
+      "the recovered valid edit",
+      (body) =>
+        body.includes('"valid":true') &&
+        body.includes("Édition rétablie après une écriture interrompue"),
+    );
     expect(recoveredModule).toContain('"valid":true');
     expect(recoveredModule).toContain("Édition rétablie après une écriture interrompue");
   } finally {
     await server.close();
+  }
+}, 20_000);
+
+it("serves the second write when it lands inside Chokidar's change throttle", async () => {
+  const directory = temporaryContentDirectory();
+  const root = path.dirname(directory);
+  expect(api.contentPreviewPlugin).toBeTypeOf("function");
+  if (!api.contentPreviewPlugin) return;
+
+  const plugin = api.contentPreviewPlugin({ directory });
+  const server = await createServer({
+    configFile: false,
+    root,
+    logLevel: "silent",
+    plugins: [plugin],
+    server: { host: "127.0.0.1", port: 0, strictPort: false },
+  });
+  const sourceFile = path.join(
+    directory,
+    "exercises/3e-maths/thales-figure-all-kinds-draft.json",
+  );
+  let reload: { mockRestore(): void } | undefined;
+
+  try {
+    await server.listen();
+    await waitForWatcherReady(server);
+    const address = server.httpServer?.address();
+    if (!address || typeof address === "string") {
+      throw new Error("Vite did not open a TCP listener.");
+    }
+    const moduleUrl = `http://127.0.0.1:${address.port}/@id/__x00__virtual:mathbff-content-preview`;
+    const fetchModule = async () => {
+      const response = await fetch(moduleUrl);
+      return { status: response.status, body: await response.text() };
+    };
+    const initialModule = await fetchModule();
+    expect(initialModule.status).toBe(200);
+    expect(initialModule.body).toContain("thales-figure-all-kinds-draft");
+    let firstReloadedModule: ServedModule | undefined;
+    let firstReloadError: unknown;
+    let firstReloadStarted = false;
+    let moduleAtFirstReload: string | undefined;
+    const originalSend = server.ws.send.bind(server.ws);
+    reload = vi.spyOn(server.ws, "send").mockImplementation((...args) => {
+      originalSend(...args);
+      const payload = args[0] as unknown;
+      if (
+        firstReloadStarted ||
+        typeof payload !== "object" ||
+        payload === null ||
+        !("type" in payload) ||
+        payload.type !== "full-reload"
+      ) {
+        return;
+      }
+      firstReloadStarted = true;
+      moduleAtFirstReload = plugin.load(`\0${virtualModuleName}`) ?? undefined;
+      void fetchModule().then(
+        (module) => {
+          firstReloadedModule = module;
+        },
+        (error: unknown) => {
+          firstReloadError = error;
+        },
+      );
+    });
+
+    const edited = JSON.parse(readFileSync(sourceFile, "utf8")) as {
+      statement: { title: string };
+    } & Record<string, unknown>;
+    const firstTitle = "Première écriture visible par le watcher";
+    const secondTitle = "Seconde écriture dans la fenêtre de throttle";
+    edited.statement.title = firstTitle;
+    const secondWrite = new Promise<void>((resolve, reject) => {
+      const onFirstChange = (changedPath: string) => {
+        if (path.resolve(changedPath) !== sourceFile) return;
+        server.watcher.off("change", onFirstChange);
+        clearTimeout(timeout);
+        queueMicrotask(() => {
+          try {
+            edited.statement.title = secondTitle;
+            writeFileSync(sourceFile, `${JSON.stringify(edited)}\n`);
+            resolve();
+          } catch (error) {
+            reject(error);
+          }
+        });
+      };
+      const timeout = setTimeout(() => {
+        server.watcher.off("change", onFirstChange);
+        reject(new Error("Timed out waiting for the first high-level change before the second write."));
+      }, 5000);
+      server.watcher.on("change", onFirstChange);
+    });
+    writeFileSync(sourceFile, `${JSON.stringify(edited)}\n`);
+    await secondWrite;
+    await vi.waitFor(
+      () => {
+        if (firstReloadError) throw firstReloadError;
+        expect(firstReloadedModule, "the first module served after Vite's reload").toBeDefined();
+      },
+      { timeout: 5000, interval: 10 },
+    );
+    expect(moduleAtFirstReload).toContain(secondTitle);
+    expect(moduleAtFirstReload).not.toContain(firstTitle);
+    expect(firstReloadedModule?.status).toBe(200);
+    expect(firstReloadedModule?.body).toContain(secondTitle);
+    expect(reload).toHaveBeenCalledTimes(1);
+    await waitForServedModule(
+      fetchModule,
+      "the second write made inside the first change callback",
+      (body) => body.includes(secondTitle),
+    );
+  } finally {
+    reload?.mockRestore();
+    await server.close();
+  }
+}, 20_000);
+
+it("cancels a queued preview reload when the Vite server closes", async () => {
+  const directory = temporaryContentDirectory();
+  const root = path.dirname(directory);
+  expect(api.contentPreviewPlugin).toBeTypeOf("function");
+  if (!api.contentPreviewPlugin) return;
+
+  const server = await createServer({
+    configFile: false,
+    root,
+    logLevel: "silent",
+    plugins: [api.contentPreviewPlugin({ directory })],
+    server: { host: "127.0.0.1", port: 0, strictPort: false },
+  });
+  let reload: { mockRestore(): void } | undefined;
+  const scheduledTimeouts = vi.spyOn(globalThis, "setTimeout");
+  const clearedTimeouts = vi.spyOn(globalThis, "clearTimeout");
+
+  try {
+    await server.listen();
+    await waitForWatcherReady(server);
+    const sourceFile = path.join(
+      directory,
+      "exercises/3e-maths/thales-figure-all-kinds-draft.json",
+    );
+    const source = JSON.parse(readFileSync(sourceFile, "utf8")) as {
+      statement: { title: string };
+    } & Record<string, unknown>;
+    const changeEvent = waitForFileEvent(server, "change", sourceFile);
+    const timerCallOffset = scheduledTimeouts.mock.calls.length;
+    reload = vi.spyOn(server.ws, "send");
+    source.statement.title = "Édition avant fermeture du serveur";
+    writeFileSync(sourceFile, `${JSON.stringify(source)}\n`);
+    await changeEvent;
+    const reloadTimerIndex = scheduledTimeouts.mock.calls.findIndex(
+      ([, delay], index) => index >= timerCallOffset && delay === 100,
+    );
+    expect(reloadTimerIndex).toBeGreaterThanOrEqual(0);
+    const reloadTimer = scheduledTimeouts.mock.results[reloadTimerIndex]?.value;
+    expect(reloadTimer).toBeDefined();
+    await server.close();
+
+    expect(reload).not.toHaveBeenCalled();
+    expect(clearedTimeouts).toHaveBeenCalledWith(reloadTimer);
+  } finally {
+    reload?.mockRestore();
+    await server.close();
+    scheduledTimeouts.mockRestore();
+    clearedTimeouts.mockRestore();
   }
 }, 20_000);

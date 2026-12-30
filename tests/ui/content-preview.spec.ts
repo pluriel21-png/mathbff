@@ -962,7 +962,8 @@ test("follows the preview controls in document order with keyboard navigation", 
   await page.goto(previewUrl);
   await expect(page.getByRole("heading", { name: "Aperçu auteur" })).toBeVisible();
 
-  const tabKey = browserName === "webkit" ? "Alt+Tab" : "Tab";
+  const tabKey =
+    browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
   const expectedFocus = [
     page.getByRole("button", { name: "Facile" }),
     page.getByRole("button", { name: "Intermédiaire" }),
