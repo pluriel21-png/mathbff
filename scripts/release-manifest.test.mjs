@@ -35,6 +35,7 @@ const assetNames = {
 };
 let temporaryDirectory;
 let publicKey;
+let otherPublicKey;
 let privateKeyPath;
 let signedArtifacts;
 let otherVersionSignature;
@@ -103,6 +104,16 @@ before(async () => {
     privateKeyPath,
   ]);
   publicKey = await readFile(`${privateKeyPath}.pub`, "utf8");
+  const otherPrivateKeyPath = path.join(temporaryDirectory, "other-test-key");
+  await runCli([
+    "signer",
+    "generate",
+    "--password",
+    "",
+    "--write-keys",
+    otherPrivateKeyPath,
+  ]);
+  otherPublicKey = await readFile(`${otherPrivateKeyPath}.pub`, "utf8");
   signedArtifacts = {
     mac: await signFixture(
       assetNames.mac,
@@ -180,6 +191,7 @@ test("rejects a tag and manifest version that do not match", () => {
 });
 
 test("rejects a signature produced for another updater key", () => {
+  assert.notEqual(otherPublicKey, publicKey);
   assert.throws(
     () =>
       createLatestManifest({
@@ -187,7 +199,7 @@ test("rejects a signature produced for another updater key", () => {
         tag: "app-v2.0.0",
         repository: "pluriel21-png/mathbff",
         artifacts: signedArtifacts,
-        publicKey: Buffer.from(publicKey).toString("base64"),
+        publicKey: otherPublicKey,
       }),
     /signature does not verify against the configured updater key/,
   );
@@ -350,6 +362,13 @@ test("only the isolated signing job receives the updater secrets and release env
       .length,
     2,
   );
+  assert.deepEqual(
+    [...signJob.matchAll(/\bnpm\s+(?:ci|install)\b[^\r\n]*/g)].map((match) =>
+      match[0].trim(),
+    ),
+    ["npm ci --ignore-scripts --prefix scripts/release-sign"],
+    "The signing job must install only its isolated, pinned signing CLI.",
+  );
   assert.match(signingStep, /signer sign --app-version/);
   assert.match(
     signingStep,
@@ -360,6 +379,45 @@ test("only the isolated signing job receives the updater secrets and release env
     2,
   );
   assert.doesNotMatch(signingStep, /npm|npx|cargo|\.bin/);
+});
+
+test("overwrites same-name release artifacts on workflow reruns", async () => {
+  const workflow = await readFile(
+    path.join(repositoryRoot, ".github", "workflows", "release.yml"),
+    "utf8",
+  );
+  const uploadActions = [
+    ...workflow.matchAll(/^\s*uses:\s*actions\/upload-artifact@/gm),
+  ];
+
+  assert.equal(uploadActions.length, 4);
+  for (const uploadAction of uploadActions) {
+    const stepStart = workflow.lastIndexOf("\n      - name:", uploadAction.index);
+    const nextStepStart = workflow.indexOf("\n      - name:", uploadAction.index);
+    const step = workflow.slice(
+      stepStart,
+      nextStepStart === -1 ? workflow.length : nextStepStart,
+    );
+    assert.match(step, /^\s+overwrite:\s*true\s*$/m);
+  }
+});
+
+test("creates publishable French GitHub release notes", async () => {
+  const workflow = await readFile(
+    path.join(repositoryRoot, ".github", "workflows", "release.yml"),
+    "utf8",
+  );
+  const notes = workflow.match(
+    /^\s+gh release create .*--notes "([^"]+)"\s*$/m,
+  )?.[1];
+
+  assert.ok(notes, "The draft release must have human-readable release notes.");
+  assert.match(
+    notes,
+    /nouvelle version|mise à jour|correctifs|améliorations|nouveautés/i,
+    "Release notes must be in French.",
+  );
+  assert.doesNotMatch(notes, /brouillon|à vérifier avant publication/i);
 });
 
 test("release build jobs disable automatic updater artifact generation and skip npm lifecycle scripts", async () => {

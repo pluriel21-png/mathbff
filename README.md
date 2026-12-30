@@ -42,6 +42,25 @@ M0 is building the Tauri shell in `app/src-tauri/`. It needs Rust 1.92 or later 
 - `npm run desktop:build` builds the app and installer for this computer, into `app/src-tauri/target/release/bundle/`. Do not share a locally built file: it contains local folder paths.
 - `npm run cargo:fmt:check`, `npm run cargo:clippy` and `npm run cargo:test` check the Rust code.
 
+## Releasing
+
+A tag `app-vX.Y.Z` builds a signed **draft** release ([release.yml](.github/workflows/release.yml)). The version must already be `X.Y.Z` in `app/package.json` and `app/src-tauri/Cargo.toml`.
+
+Before the first tag, in the repository settings:
+
+1. **Environments:** create `release`, with yourself as required reviewer, "Prevent self-review" off, administrator bypass off, and only **tags** matching `app-v*` allowed.
+2. Add `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as secrets of that environment only. Keep an offline backup of the key.
+3. **Rules → Rulesets:** restrict creating, updating and deleting `app-v*` tags, and block force pushes and deletion of `main`.
+
+For each release:
+
+1. Push `main` and wait for the checks to pass.
+2. `git tag app-vX.Y.Z && git push origin app-vX.Y.Z`
+3. Approve the signing job when GitHub asks, after checking that the commit is yours.
+4. Smoke-test the draft release, then publish it. Installed apps see only published releases.
+
+Students must move the app to **Applications** on macOS before opening it, or updates fail.
+
 ## Licence
 
 [GPL-3.0](LICENSE) or, at your option, any later version. Third-party components keep their own licences.

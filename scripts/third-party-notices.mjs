@@ -30,6 +30,12 @@ const importPattern =
 const licenseFilename = /^(?:licen[cs]e|copying|notice)(?:$|[-_.])/i;
 const katexCopyright =
   "Copyright (c) 2013-2020 Khan Academy and other contributors";
+const webview2StaticLoader = {
+  crateVersion: "0.39.1",
+  sdkVersion: "1.0.3800.47",
+  loaderSha256:
+    "89c6b872783b8f6c3cedbff618adb42082d455c615453ae10cfc753f1e8f25d8",
+};
 const nonTextExtensions = new Set([
   ...sourceExtensions,
   ".c",
@@ -342,6 +348,58 @@ export function createKaTeXFontNotice(katexPackage) {
   };
 }
 
+export function createWebView2SdkNotice({
+  crateVersion,
+  loaderSha256,
+  licenseText,
+}) {
+  if (
+    crateVersion !== webview2StaticLoader.crateVersion ||
+    loaderSha256 !== webview2StaticLoader.loaderSha256
+  ) {
+    throw new Error(
+      "The bundled WebView2 loader version is not verified; update its SDK licence notice.",
+    );
+  }
+  if (!licenseText.trim()) {
+    throw new Error("The Microsoft.Web.WebView2 SDK licence fallback is empty.");
+  }
+
+  return {
+    ecosystem: "Microsoft NuGet package",
+    name: "Microsoft.Web.WebView2",
+    version: webview2StaticLoader.sdkVersion,
+    license: null,
+    selectedLicense: null,
+    licenseTextSource:
+      "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.3800.47/microsoft.web.webview2.1.0.3800.47.nupkg",
+    source:
+      "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47",
+    target: ["Windows x86_64"],
+    licenseTexts: [{ name: "LICENSE.txt", text: licenseText }],
+  };
+}
+
+export function createRustStandardLibraryNotice({ mitLicense, apacheLicense }) {
+  if (!mitLicense.trim() || !apacheLicense.trim()) {
+    throw new Error("The Rust standard library licence fallback is incomplete.");
+  }
+
+  return {
+    ecosystem: "Rust toolchain",
+    name: "standard library",
+    version: "1.100.0",
+    license: "MIT OR Apache-2.0",
+    selectedLicense: null,
+    source: "https://github.com/rust-lang/rust/tree/1.100.0",
+    target: cargoTargets.map(([, label]) => label),
+    licenseTexts: [
+      { name: "LICENSE-MIT", text: mitLicense.trim() },
+      { name: "LICENSE-APACHE", text: apacheLicense.trim() },
+    ],
+  };
+}
+
 export function isLicenseTextFilename(filename) {
   const basename = path.basename(filename);
   return (
@@ -413,6 +471,7 @@ function rustPackageGraph(metadata) {
 
 async function rustPackages() {
   const packages = new Map();
+  let webview2SdkNoticeAdded = false;
   for (const [targetTriple, label] of cargoTargets) {
     const output = execFileSync(
       "cargo",
@@ -484,9 +543,52 @@ async function rustPackages() {
         target: [label],
         licenseTexts,
       });
+      if (pkg.name === "webview2-com-sys") {
+        const loaderPath = path.join(
+          packageDirectory,
+          "x64",
+          "WebView2LoaderStatic.lib",
+        );
+        const loaderSha256 = createHash("sha256")
+          .update(await readFile(loaderPath))
+          .digest("hex");
+        const sdkLicenseText = await readFile(
+          path.join(licenseFallbackDirectory, "microsoft-webview2-sdk-LICENSE.txt"),
+          "utf8",
+        );
+        const sdkNotice = createWebView2SdkNotice({
+          crateVersion: pkg.version,
+          loaderSha256,
+          licenseText: sdkLicenseText,
+        });
+        packages.set(
+          `${sdkNotice.name}@${sdkNotice.version}:nuget`,
+          sdkNotice,
+        );
+        webview2SdkNoticeAdded = true;
+      }
     }
   }
+  if (!webview2SdkNoticeAdded) {
+    throw new Error(
+      "The Windows dependency graph did not contain the expected static WebView2 loader.",
+    );
+  }
   return [...packages.values()];
+}
+
+async function rustStandardLibraryNotice() {
+  const [mitLicense, apacheLicense] = await Promise.all([
+    readFile(
+      path.join(licenseFallbackDirectory, "rust-stdlib-LICENSE-MIT.txt"),
+      "utf8",
+    ),
+    readFile(
+      path.join(licenseFallbackDirectory, "rust-stdlib-LICENSE-APACHE.txt"),
+      "utf8",
+    ),
+  ]);
+  return createRustStandardLibraryNotice({ mitLicense, apacheLicense });
 }
 
 export function formatNotices(packages) {
@@ -573,7 +675,11 @@ export function formatNotices(packages) {
 }
 
 export async function generateThirdPartyNotices() {
-  const packages = [...(await npmPackages()), ...(await rustPackages())];
+  const packages = [
+    ...(await npmPackages()),
+    ...(await rustPackages()),
+    await rustStandardLibraryNotice(),
+  ];
   const noticeText = formatNotices(packages);
   const destination = path.join(
     appRoot,

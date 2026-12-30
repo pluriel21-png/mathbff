@@ -1,10 +1,22 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   createKaTeXFontNotice,
   formatNotices,
 } from "./third-party-notices.mjs";
 import * as noticeGenerator from "./third-party-notices.mjs";
+
+const repositoryRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const webview2LicenseSha256 =
+  "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55";
+const webview2SdkVersion = "1.0.3800.47";
 
 test("formats a package licence identifier and its full notice text", () => {
   const notices = formatNotices([
@@ -121,4 +133,108 @@ test("adds the separate MIT notice for the KaTeX font files", () => {
     "Copyright (c) 2018 Khan Academy",
   );
   assert.match(fontNotice.source, /github\.com\/KaTeX\/katex-fonts/);
+});
+
+test("includes the verbatim pinned WebView2 loader licence for Windows only", async () => {
+  const cargoLock = await readFile(
+    path.join(repositoryRoot, "app", "src-tauri", "Cargo.lock"),
+    "utf8",
+  );
+  assert.match(
+    cargoLock,
+    /^name = "webview2-com-sys"\r?\nversion = "0\.39\.1"$/m,
+    "Review the WebView2 NuGet SDK version when this crate version changes.",
+  );
+
+  const fallbackDirectory = path.join(
+    repositoryRoot,
+    "scripts",
+    "third-party-license-fallbacks",
+  );
+  const fallbackFiles = await readdir(fallbackDirectory);
+  let officialLicense;
+  for (const filename of fallbackFiles) {
+    const text = await readFile(path.join(fallbackDirectory, filename));
+    if (createHash("sha256").update(text).digest("hex") === webview2LicenseSha256) {
+      officialLicense = text;
+      break;
+    }
+  }
+  assert.ok(
+    officialLicense,
+    `Commit the verbatim LICENSE.txt from Microsoft.Web.WebView2 ${webview2SdkVersion}.`,
+  );
+
+  const { destination } = await noticeGenerator.generateThirdPartyNotices();
+  const notices = await readFile(destination, "utf8");
+  const webview2Entries = [
+    ...notices.matchAll(
+      new RegExp(
+        `^- [^\\n]*WebView2[^\\n]*${webview2SdkVersion}[^\\n]*\\r?\\n\\s+Targets: ([^\\r\\n]+)$`,
+        "gm",
+      ),
+    ),
+  ];
+
+  assert.equal(webview2Entries.length, 1);
+  assert.equal(webview2Entries[0][1], "Windows x86_64.");
+  assert.ok(notices.includes(officialLicense.toString("utf8").trim()));
+});
+
+test("adds the Microsoft WebView2 SDK licence for the pinned static loader", () => {
+  const licenseText = "Microsoft WebView2 SDK terms\n";
+  const createNotice = noticeGenerator.createWebView2SdkNotice;
+  const loaderSha256 =
+    "89c6b872783b8f6c3cedbff618adb42082d455c615453ae10cfc753f1e8f25d8";
+  assert.equal(typeof createNotice, "function");
+
+  const notice = createNotice({
+    crateVersion: "0.39.1",
+    loaderSha256,
+    licenseText,
+  });
+
+  assert.equal(notice.name, "Microsoft.Web.WebView2");
+  assert.equal(notice.version, "1.0.3800.47");
+  assert.match(notice.source, /nuget\.org\/packages\/Microsoft\.Web\.WebView2\/1\.0\.3800\.47/);
+  assert.equal(notice.licenseTexts[0].name, "LICENSE.txt");
+  assert.equal(notice.licenseTexts[0].text, licenseText);
+  assert.throws(
+    () => createNotice({ crateVersion: "0.39.2", loaderSha256, licenseText }),
+    /bundled WebView2 loader version is not verified/,
+  );
+  assert.throws(
+    () =>
+      createNotice({
+      crateVersion: "0.39.1",
+      loaderSha256: "changed loader",
+      licenseText,
+      }),
+    /bundled WebView2 loader version is not verified/,
+  );
+});
+
+test("includes both Rust standard-library licence texts", () => {
+  const createNotice = noticeGenerator.createRustStandardLibraryNotice;
+  assert.equal(typeof createNotice, "function");
+
+  const notice = createNotice({
+    mitLicense: "Rust MIT terms",
+    apacheLicense: "Rust Apache terms",
+  });
+
+  assert.equal(notice.name, "standard library");
+  assert.equal(notice.version, "1.100.0");
+  assert.equal(notice.license, "MIT OR Apache-2.0");
+  assert.deepEqual(
+    notice.licenseTexts.map(({ name, text }) => [name, text]),
+    [
+      ["LICENSE-MIT", "Rust MIT terms"],
+      ["LICENSE-APACHE", "Rust Apache terms"],
+    ],
+  );
+  assert.throws(
+    () => createNotice({ mitLicense: "Rust MIT terms", apacheLicense: " " }),
+    /licence fallback is incomplete/,
+  );
 });

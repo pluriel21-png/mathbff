@@ -90,6 +90,7 @@ jobs:
           path: app/src-tauri/target/release-assets/macos/
           if-no-files-found: error
           retention-days: 7
+          overwrite: true
 
   windows-nsis:
     name: Build unsigned per-user Windows NSIS installer
@@ -136,6 +137,7 @@ jobs:
           path: app/src-tauri/target/release-assets/windows/
           if-no-files-found: error
           retention-days: 7
+          overwrite: true
 
   sign:
     name: Sign updater artifacts
@@ -206,6 +208,7 @@ jobs:
           path: signed-assets/macos/
           if-no-files-found: error
           retention-days: 7
+          overwrite: true
 
       - name: Upload signed Windows release assets
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -214,6 +217,7 @@ jobs:
           path: signed-assets/windows/
           if-no-files-found: error
           retention-days: 7
+          overwrite: true
 
   draft-release:
     name: Create or refresh draft release
@@ -272,5 +276,5 @@ jobs:
             fi
             gh release upload "$RELEASE_TAG" "${release_assets[@]}" --clobber
           else
-            gh release create "$RELEASE_TAG" "${release_assets[@]}" --draft --verify-tag --title "MathBFF $RELEASE_TAG" --notes "Version $RELEASE_TAG. Brouillon à vérifier avant publication."
+            gh release create "$RELEASE_TAG" "${release_assets[@]}" --draft --verify-tag --title "MathBFF $RELEASE_TAG" --notes "Nouvelle version de MathBFF."
           fi
