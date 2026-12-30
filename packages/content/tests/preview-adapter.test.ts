@@ -73,6 +73,29 @@ function waitForFileEvent(
   });
 }
 
+function waitForWatcherReady(
+  server: Awaited<ReturnType<typeof createServer>>,
+): Promise<void> {
+  const watcher = server.watcher as typeof server.watcher & {
+    _readyEmitted?: boolean;
+  };
+  // Chokidar emits "ready" once, so account for a scan completed before this call.
+  if (watcher._readyEmitted) return Promise.resolve();
+
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      watcher.off("ready", listener);
+      reject(new Error("Timed out waiting for Vite's file watcher initial scan to complete."));
+    }, 10_000);
+    const listener = () => {
+      clearTimeout(timer);
+      watcher.off("ready", listener);
+      resolve();
+    };
+    watcher.on("ready", listener);
+  });
+}
+
 function readVirtualPayload(plugin: Plugin, id: string): PreviewLoadResult {
   const source = plugin.load(id);
   if (!source) throw new Error(`Virtual module ${id} did not load.`);
@@ -154,6 +177,7 @@ it("serves a virtual module and reloads its content for added and removed exerci
     server: { middlewareMode: true },
   });
   try {
+    await waitForWatcherReady(server);
     await server.ssrLoadModule(virtualModuleName);
     const reload = vi.spyOn(server.ws, "send");
     const sourceFile = path.join(
@@ -201,7 +225,7 @@ it("serves a virtual module and reloads its content for added and removed exerci
   } finally {
     await server.close();
   }
-});
+}, 20_000);
 
 it("serves validated edits and actionable invalid-edit errors through a real Vite dev server", async () => {
   const directory = temporaryContentDirectory();
@@ -218,6 +242,7 @@ it("serves validated edits and actionable invalid-edit errors through a real Vit
   });
   try {
     await server.listen();
+    await waitForWatcherReady(server);
     const address = server.httpServer?.address();
     if (!address || typeof address === "string") {
       throw new Error("Vite did not open a TCP listener.");
@@ -266,4 +291,4 @@ it("serves validated edits and actionable invalid-edit errors through a real Vit
   } finally {
     await server.close();
   }
-});
+}, 20_000);
