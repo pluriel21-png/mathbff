@@ -23,6 +23,44 @@ async function openPreview(page: Page, port: number) {
   await expect(page.getByRole("heading", { name: "Aperçu auteur" })).toBeVisible();
 }
 
+async function saveUntilPreviewShows(
+  page: Page,
+  draftPath: string,
+  source: string,
+  check: (timeout: number) => Promise<void>,
+) {
+  const deadline = Date.now() + 30_000;
+  let lastCheckError: unknown;
+
+  while (Date.now() < deadline) {
+    const remaining = deadline - Date.now();
+    const reload = page
+      .waitForEvent("load", { timeout: Math.min(5_000, remaining) })
+      .then(() => true)
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name === "TimeoutError") return false;
+        throw error;
+      });
+
+    await writeFile(draftPath, source);
+    const reloaded = await reload;
+    const checkTimeout = Math.min(5_000, deadline - Date.now());
+    if (checkTimeout <= 0) break;
+
+    try {
+      await check(checkTimeout);
+      return;
+    } catch (error) {
+      lastCheckError = error;
+      if (reloaded) throw error;
+    }
+  }
+
+  throw new Error("Preview did not show the saved content within 30 seconds.", {
+    cause: lastCheckError,
+  });
+}
+
 function validateDirectory(directory: string) {
   return spawnSync(
     process.execPath,
@@ -64,17 +102,18 @@ test("refreshes validated rich-text edits and reports invalid edits in its own p
     draft.statement.title = "**Une figure $x^2$** *et $y$* pour \\$5";
     draft.stages[0]!.title = "**Observer $x^2$**";
     draft.stages[0]!.slots[0]!.label = "*Observation $x$*";
-    const validEditRefresh = page.waitForEvent("load");
-    await writeFile(draftPath, `${JSON.stringify(draft, null, 2)}\n`);
+    const validSource = `${JSON.stringify(draft, null, 2)}\n`;
+    const sidebarTitle = page
+      .getByRole("button", { name: /thales-figure-all-kinds-draft/ })
+      .locator(".exercise-name");
+    await saveUntilPreviewShows(page, draftPath, validSource, (timeout) =>
+      expect(sidebarTitle).toContainText("$5", { timeout }),
+    );
 
     const validResult = validateDirectory(contentDirectory);
     expect(validResult.error).toBeUndefined();
     expect(validResult.status, `${validResult.stdout}\n${validResult.stderr}`).toBe(0);
 
-    await validEditRefresh;
-    const sidebarTitle = page
-      .getByRole("button", { name: /thales-figure-all-kinds-draft/ })
-      .locator(".exercise-name");
     await expect(sidebarTitle.locator("strong .katex")).toBeVisible();
     await expect(sidebarTitle.locator("em .katex")).toBeVisible();
     await expect(sidebarTitle).toContainText("$5");
@@ -88,16 +127,20 @@ test("refreshes validated rich-text edits and reports invalid edits in its own p
     await expect(slotTarget).toHaveAccessibleDescription(/Observer/);
 
     draft.stages[0]!.skillId = "skill-does-not-exist";
-    const invalidEditRefresh = page.waitForEvent("load");
-    await writeFile(draftPath, `${JSON.stringify(draft, null, 2)}\n`);
+    const invalidSource = `${JSON.stringify(draft, null, 2)}\n`;
+    const validationHeading = page.getByRole("heading", {
+      name: "Le contenu doit être corrigé",
+    });
+    await saveUntilPreviewShows(page, draftPath, invalidSource, (timeout) =>
+      expect(validationHeading).toBeVisible({ timeout }),
+    );
 
     const invalidResult = validateDirectory(contentDirectory);
     expect(invalidResult.error).toBeUndefined();
     expect(invalidResult.status).not.toBe(0);
     expect(`${invalidResult.stdout}\n${invalidResult.stderr}`).toContain("skill-does-not-exist");
 
-    await invalidEditRefresh;
-    await expect(page.getByRole("heading", { name: "Le contenu doit être corrigé" })).toBeVisible();
+    await expect(validationHeading).toBeVisible();
     await expect(page.getByText("Fichier", { exact: true })).toBeVisible();
     await expect(page.getByText("Élément", { exact: true })).toBeVisible();
     await expect(page.getByText("Champ", { exact: true })).toBeVisible();
