@@ -179,6 +179,14 @@ describe("MathBFF desktop WebDriver harness", () => {
       await equation.waitForDisplayed();
       await browser.$(".figure-board svg").waitForDisplayed();
 
+      await browser.waitUntil(
+        async () => browser.execute(() => Boolean(window.__mathBffDesktopSmoke.cspProbes)),
+        {
+          timeout: 10_000,
+          timeoutMsg: "The page-context CSP probes did not finish",
+        },
+      );
+
       const initialWebviewState = await browser.execute(async () => {
         await document.fonts.ready;
 
@@ -191,7 +199,7 @@ describe("MathBFF desktop WebDriver harness", () => {
         return {
           language: document.documentElement.lang,
           pageOrigin: location.origin,
-          cspViolations: smoke?.cspViolations ?? null,
+          cspViolationsBeforeProbes: smoke?.cspViolationsBeforeProbes ?? null,
           resourceUrls: [
             ...(smoke?.resourceUrls ?? []),
             ...performance.getEntriesByType("resource").map((entry) => entry.name),
@@ -219,7 +227,11 @@ describe("MathBFF desktop WebDriver harness", () => {
         };
       });
       assert.equal(initialWebviewState.language, "fr");
-      assert.deepEqual(initialWebviewState.cspViolations, []);
+      assert.deepEqual(
+        initialWebviewState.cspViolationsBeforeProbes,
+        [],
+        "CSP probe failed: the pre-probe CSP snapshot was missing or contained app-rendering violations",
+      );
       assert.equal(initialWebviewState.equationRendered, true);
       assert.match(initialWebviewState.equationFontFamily, /KaTeX_Main/);
       assert.ok(
@@ -246,36 +258,63 @@ describe("MathBFF desktop WebDriver harness", () => {
       );
       assert.equal(initialWebviewState.bridgeLoaded, true);
 
-      const evalAttempt = await browser.execute(() => {
-        try {
-          window.eval("window.__mathBffCspProbe = true");
-          return { blocked: false, errorName: null };
-        } catch (error) {
-          return { blocked: true, errorName: error.name };
-        }
-      });
-      assert.deepEqual(evalAttempt, { blocked: true, errorName: "EvalError" });
-
-      await browser.waitUntil(
-        async () =>
-          browser.execute(() =>
-            window.__mathBffDesktopSmoke.cspViolations.some(
-              ({ blockedURI, effectiveDirective }) =>
-                blockedURI === "eval" && effectiveDirective === "script-src",
-            ),
-          ),
-        {
-          timeout: 5_000,
-          timeoutMsg: "The webview did not report the blocked eval attempt through CSP",
-        },
+      // Windows WebView2 host-injected scripts may bypass page CSP.
+      // The E2E asset runs these probes in page context instead.
+      const { probes, cspViolations } = await browser.execute(() => ({
+        probes: window.__mathBffDesktopSmoke.cspProbes,
+        cspViolations: window.__mathBffDesktopSmoke.cspViolations,
+      }));
+      assert.equal(
+        probes.eval.allowed,
+        false,
+        "CSP probe failed: eval() was allowed in the page context",
+      );
+      assert.equal(
+        probes.eval.blocked,
+        true,
+        "CSP probe failed: eval() was not reported as blocked in the page context",
+      );
+      assert.equal(
+        probes.eval.errorName,
+        "EvalError",
+        "CSP probe failed: blocked eval() did not throw EvalError",
+      );
+      assert.equal(
+        probes.inlineScript.allowed,
+        false,
+        "CSP probe failed: the injected inline <script> was allowed in the page context",
+      );
+      assert.equal(
+        probes.inlineScript.blocked,
+        true,
+        "CSP probe failed: the injected inline <script> was not reported as blocked",
+      );
+      assert.equal(
+        probes.inlineScript.flagSet,
+        false,
+        "CSP probe failed: the injected inline <script> set its execution flag",
+      );
+      assert.equal(
+        probes.inlineScript.errorName,
+        null,
+        "CSP probe failed: injecting the inline <script> raised an unexpected error",
       );
 
-      const cspViolations = await browser.execute(
-        () => window.__mathBffDesktopSmoke.cspViolations,
-      );
-      assert.deepEqual(cspViolations, [
+      const expectedViolations = [
         { blockedURI: "eval", effectiveDirective: "script-src" },
-      ]);
+        { blockedURI: "inline", effectiveDirective: "script-src-elem" },
+      ];
+      const sortViolations = (violations) =>
+        [...violations].sort((left, right) =>
+          `${left.blockedURI}:${left.effectiveDirective}`.localeCompare(
+            `${right.blockedURI}:${right.effectiveDirective}`,
+          ),
+        );
+      assert.deepEqual(
+        sortViolations(cspViolations),
+        sortViolations(expectedViolations),
+        "Unexpected CSP violations occurred: expected only the eval() and inline <script> probes, with no violations from app rendering",
+      );
     } catch (error) {
       testFailed = true;
       testError = error;

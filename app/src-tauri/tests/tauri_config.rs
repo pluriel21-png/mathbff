@@ -68,6 +68,17 @@ fn tauri_application_uses_a_strict_local_only_csp_without_webview_capabilities()
 fn e2e_overlay_configures_test_only_wdio_capabilities() {
     let overlay = read_json("tauri.e2e.conf.json");
     let security = &overlay["app"]["security"];
+    let security_settings = security
+        .as_object()
+        .expect("E2E security settings must be an object");
+    assert_eq!(
+        security_settings
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        ["capabilities"],
+        "the E2E overlay must set only capabilities; CSP and dangerous settings must inherit the release policy"
+    );
     let capabilities = security["capabilities"]
         .as_array()
         .expect("E2E capabilities must be an array");
@@ -126,6 +137,10 @@ fn platform_bundles_use_adhoc_macos_signing_and_per_user_windows_nsis() {
         .as_array()
         .expect("bundle icon paths must be configured");
 
+    assert!(
+        windows.get("app").is_none(),
+        "the Windows overlay must not override app security settings such as the strict CSP"
+    );
     assert_eq!(config["bundle"]["macOS"]["signingIdentity"], "-");
     assert_eq!(windows["bundle"]["targets"], serde_json::json!(["nsis"]));
     assert_eq!(
