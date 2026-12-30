@@ -2,6 +2,7 @@ name: CI
 
 on:
   workflow_call:
+  workflow_dispatch:
   pull_request:
   push:
     branches:
@@ -73,11 +74,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: macOS Apple Silicon
-            runner: macos-latest
-          - platform: Windows
-            runner: windows-latest
+        # Hosted macOS capacity is unreliable; keep it for app releases and manual runs.
+        include: ${{ fromJSON((startsWith(github.ref, 'refs/tags/app-v') || github.event_name == 'workflow_dispatch') && '[{"platform":"macOS Apple Silicon","runner":"macos-latest"},{"platform":"Windows","runner":"windows-latest"}]' || '[{"platform":"Windows","runner":"windows-latest"}]') }}
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

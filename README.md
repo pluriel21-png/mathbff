@@ -54,7 +54,7 @@ Before the first tag, in the repository settings:
 
 For each release:
 
-1. Push `main` and wait for the checks to pass.
+1. Push `main` and wait for the checks to pass. They skip the macOS desktop tests, so also run **Actions → CI → Run workflow** and wait for it to pass before tagging. If GitHub cancels a macOS job for lack of a runner, use **Re-run failed jobs**.
 2. `git tag app-vX.Y.Z && git push origin app-vX.Y.Z`
 3. Approve the signing job when GitHub asks, after checking that the commit is yours.
 4. Smoke-test the draft release, then publish it. Installed apps see only published releases.
