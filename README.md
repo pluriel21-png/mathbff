@@ -44,7 +44,7 @@ M0 is building the Tauri shell in `app/src-tauri/`. It needs Rust 1.92 or later 
 
 ## Licence
 
-[GPL-3.0](LICENSE). Third-party components keep their own licences.
+[GPL-3.0](LICENSE) or, at your option, any later version. Third-party components keep their own licences.
 
 ## Game design agents
 
