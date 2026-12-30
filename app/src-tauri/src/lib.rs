@@ -1,10 +1,13 @@
 #[cfg(all(feature = "e2e", not(debug_assertions)))]
 compile_error!("the e2e feature is only supported in debug builds");
 
+mod app_updater;
 mod backup_folder_probe;
 
 pub fn run() -> tauri::Result<()> {
-    let builder = tauri::Builder::default().enable_macos_default_menu(false);
+    let builder = tauri::Builder::default()
+        .enable_macos_default_menu(false)
+        .plugin(tauri_plugin_updater::Builder::new().build());
 
     #[cfg(feature = "e2e")]
     let builder = builder
@@ -19,7 +22,11 @@ pub fn run() -> tauri::Result<()> {
 
     builder
         .plugin(tauri_plugin_dialog::init())
+        .manage(app_updater::PendingAppUpdate::default())
         .invoke_handler(tauri::generate_handler![
+            app_updater::get_running_version,
+            app_updater::check_for_app_update,
+            app_updater::install_app_update_and_restart,
             backup_folder_probe::get_remembered_backup_folder,
             backup_folder_probe::choose_backup_folder,
             backup_folder_probe::probe_remembered_backup_folder,

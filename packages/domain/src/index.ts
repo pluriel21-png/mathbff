@@ -11,6 +11,8 @@ export {
   removeCard,
   requestHint,
 } from "./guided-slots.ts";
+export { InMemoryAppUpdater } from "./in-memory-app-updater.ts";
+export type { InMemoryAppUpdaterOptions } from "./in-memory-app-updater.ts";
 export type {
   ExerciseLevel,
   GuidedSlotFeedback,
@@ -25,5 +27,10 @@ export type {
   BackupFolderProbe,
   BackupFolderProbeFailure,
   BackupFolderProbeResult,
+  AppUpdater,
+  AppUpdateCheckFailure,
+  AppUpdateCheckResult,
+  AppUpdateInstallFailure,
+  AppUpdateInstallResult,
   ContentRepository,
 } from "./ports.ts";

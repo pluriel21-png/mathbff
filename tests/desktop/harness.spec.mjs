@@ -17,6 +17,9 @@ import { throwHarnessFailures } from "./harness-failures.mjs";
 import { findUnapprovedResourceUrls } from "./resource-url-classifier.mjs";
 
 const embeddedDriverPort = 4445;
+const expectedAppVersion = JSON.parse(
+  readFileSync(new URL("../../app/package.json", import.meta.url), "utf8"),
+).version;
 
 function mathBffProcessIds() {
   if (process.platform === "win32") {
@@ -93,6 +96,16 @@ describe("MathBFF desktop WebDriver harness", () => {
       await heading.waitForDisplayed();
       assert.equal(await heading.getText(), "Atelier de contenus");
 
+      const runningVersion = await browser.$(".running-version");
+      await browser.waitUntil(
+        async () =>
+          (await runningVersion.getText()) === `Version ${expectedAppVersion}`,
+        {
+          timeout: 10_000,
+          timeoutMsg: `The desktop updater adapter did not report version ${expectedAppVersion}`,
+        },
+      );
+
       const paragraph = await browser.$("main p");
       assert.equal(await paragraph.getText(), "Préparation des outils locaux de MathBFF.");
 
@@ -107,6 +120,123 @@ describe("MathBFF desktop WebDriver harness", () => {
           reason: "no-folder-chosen",
         },
       });
+
+      const appVersion = await browser.tauri.execute(({ core }) =>
+        core.invoke("get_running_version"),
+      );
+      assert.equal(appVersion, expectedAppVersion);
+
+      const appUpdateCheck = await browser.tauri.execute(({ core }) =>
+        core.invoke("check_for_app_update"),
+      );
+      assert.deepEqual(appUpdateCheck, {
+        status: "failure",
+        reason: "unreachable",
+      });
+
+      let updaterPluginPermission;
+      try {
+        updaterPluginPermission = await browser.execute(async () => {
+          const internals = window.__TAURI_INTERNALS__;
+          if (typeof internals?.invoke !== "function") {
+            return { available: false, rejected: false };
+          }
+
+          await internals.invoke("plugin:updater|check");
+          return { available: true, rejected: false };
+        });
+      } catch (error) {
+        updaterPluginPermission = {
+          available: true,
+          rejected: true,
+          error: String(error),
+        };
+      }
+      assert.equal(
+        updaterPluginPermission.available,
+        true,
+        "The webview did not expose its Tauri invoke bridge for the permission probe",
+      );
+      assert.equal(
+        updaterPluginPermission.rejected,
+        true,
+        `The webview must not have updater plugin permission: ${updaterPluginPermission.error ?? "the command resolved"}`,
+      );
+      assert.match(
+        updaterPluginPermission.error ?? "",
+        /updater\.check not allowed/,
+        "The updater plugin invocation must be rejected specifically by Tauri permissions",
+      );
+
+      const updateStatus = await browser.$(".app-update-status");
+      await browser.waitUntil(
+        async () =>
+          (await updateStatus.getText()) ===
+          "Vérification des mises à jour reportée.",
+        {
+          timeout: 10_000,
+          timeoutMsg:
+            "The failed loopback update check was not reported discreetly",
+        },
+      );
+      assert.equal(await browser.$('[role="dialog"]').isDisplayed(), false);
+
+      const parameterizedUpdateCheck = await browser.tauri.execute(
+        async ({ core }) => {
+          try {
+            return {
+              rejected: false,
+              result: await core.invoke("check_for_app_update", {
+                endpoint: "https://example.invalid/latest.json",
+                pubkey: "untrusted-test-key",
+                version: "99.0.0",
+              }),
+            };
+          } catch {
+            return { rejected: true };
+          }
+        },
+      );
+      if (!parameterizedUpdateCheck.rejected) {
+        assert.deepEqual(parameterizedUpdateCheck.result, {
+          status: "failure",
+          reason: "unreachable",
+        });
+      }
+
+      const installWithoutOffer = await browser.tauri.execute(
+        async ({ core }) => {
+          try {
+            return {
+              rejected: false,
+              result: await core.invoke("install_app_update_and_restart", {
+                endpoint: "https://example.invalid/latest.json",
+                pubkey: "untrusted-test-key",
+                version: "99.0.0",
+              }),
+            };
+          } catch {
+            return { rejected: true };
+          }
+        },
+      );
+      if (!installWithoutOffer.rejected) {
+        assert.deepEqual(installWithoutOffer.result, {
+          status: "failure",
+          reason: "nothing-pending",
+        });
+      }
+
+      assert.deepEqual(
+        await browser.execute(() =>
+          performance
+            .getEntriesByType("resource")
+            .map((entry) => entry.name)
+            .filter((url) => url.includes("github.com")),
+        ),
+        [],
+        "the test build must not contact GitHub from the webview",
+      );
 
       selectedFolder = mkdtempSync(join(tmpdir(), "mathbff-wdio-selected-folder-"));
       untrustedFolder = mkdtempSync(join(tmpdir(), "mathbff-wdio-untrusted-folder-"));

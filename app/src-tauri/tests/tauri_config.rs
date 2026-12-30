@@ -194,3 +194,85 @@ fn macos_bundle_declares_french_development_region() {
         "Info.plist must set CFBundleDevelopmentRegion to fr"
     );
 }
+
+#[test]
+fn updater_release_configuration_uses_https_and_the_embedded_public_key() {
+    let config = read_json("tauri.conf.json");
+    let updater = &config["plugins"]["updater"];
+
+    assert_eq!(
+        updater["endpoints"],
+        serde_json::json!([
+            "https://github.com/pluriel21-png/mathbff/releases/latest/download/latest.json"
+        ])
+    );
+    assert_eq!(
+        updater["pubkey"],
+        "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDU1MTU0RjE4NTE0M0Y1MkMKUldRczlVTlJHRThWVll0Wjc2MDlESDkrdmthU1BDWEtPRjFNNnJJWTFCVG1VWFRMM2ZjMHBGL1oK"
+    );
+    assert!(
+        updater["dangerousInsecureTransportProtocol"].is_null(),
+        "the base updater must enforce HTTPS"
+    );
+    assert_eq!(
+        updater["requireSignedVersion"], true,
+        "the signed artifact version must match the version announced by the endpoint"
+    );
+    assert!(
+        config["bundle"]["createUpdaterArtifacts"].is_null(),
+        "ordinary builds must not require a private signing key"
+    );
+}
+
+#[test]
+fn release_overlay_enables_update_artifacts_without_replacing_the_update_key() {
+    let overlay = read_json("tauri.release.conf.json");
+
+    assert_eq!(overlay["bundle"]["createUpdaterArtifacts"], true);
+    assert!(
+        overlay["plugins"]["updater"]["pubkey"].is_null(),
+        "the release overlay must inherit the reviewed public key"
+    );
+    assert!(
+        overlay["plugins"]["updater"]["endpoints"].is_null(),
+        "the release overlay must inherit the production endpoint"
+    );
+    assert!(
+        overlay["plugins"]["updater"]["dangerousInsecureTransportProtocol"].is_null(),
+        "the release overlay must inherit HTTPS enforcement"
+    );
+}
+
+#[test]
+fn e2e_overlay_uses_only_a_loopback_updater_endpoint_and_inherits_its_key() {
+    let overlay = read_json("tauri.e2e.conf.json");
+    let updater = &overlay["plugins"]["updater"];
+
+    assert_eq!(
+        updater["endpoints"],
+        serde_json::json!(["http://127.0.0.1:9/"])
+    );
+    assert_eq!(updater["dangerousInsecureTransportProtocol"], true);
+    assert!(
+        updater["pubkey"].is_null(),
+        "the E2E overlay must not replace the production public key"
+    );
+}
+
+#[test]
+fn windows_overlay_uses_passive_update_installation_without_replacing_the_key() {
+    let overlay = read_json("tauri.windows.conf.json");
+
+    assert_eq!(
+        overlay["plugins"]["updater"]["windows"]["installMode"],
+        "passive"
+    );
+    assert!(
+        overlay["plugins"]["updater"]["pubkey"].is_null(),
+        "the Windows overlay must not replace the production public key"
+    );
+    assert!(
+        overlay["plugins"]["updater"]["dangerousInsecureTransportProtocol"].is_null(),
+        "the Windows overlay must inherit HTTPS enforcement"
+    );
+}

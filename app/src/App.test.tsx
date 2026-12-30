@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
+  InMemoryAppUpdater,
   InMemoryBackupFolderProbe,
   type BackupFolderProbe,
   type InMemoryBackupFolderProbeOptions,
@@ -30,9 +31,18 @@ async function waitForActionEnabled(button: HTMLElement) {
   await waitFor(() => expect(button.getAttribute("aria-disabled")).toBe("false"));
 }
 
+function renderApp(backupFolderProbe: BackupFolderProbe) {
+  return render(
+    <App
+      appUpdater={new InMemoryAppUpdater()}
+      backupFolderProbe={backupFolderProbe}
+    />,
+  );
+}
+
 describe("distribution spike screen", () => {
   it("keeps the existing French shell and renders a KaTeX equation and JSXGraph figure", async () => {
-    render(<App backupFolderProbe={new InMemoryBackupFolderProbe()} />);
+    renderApp(new InMemoryBackupFolderProbe());
 
     expect(screen.getByRole("main")).toBeDefined();
     expect(
@@ -61,7 +71,7 @@ describe("distribution spike screen", () => {
       rememberedFolder: "/cloud/iCloud Drive",
     });
 
-    render(<App backupFolderProbe={backupFolderProbe} />);
+    renderApp(backupFolderProbe);
 
     expect(
       screen.getByRole("region", { name: "Tester le dossier de sauvegarde" }),
@@ -78,7 +88,7 @@ describe("distribution spike screen", () => {
       rememberedFolder: "/cloud/iCloud Drive",
     });
 
-    render(<App backupFolderProbe={backupFolderProbe} />);
+    renderApp(backupFolderProbe);
     const region = screen.getByRole("region", {
       name: "Tester le dossier de sauvegarde",
     });
@@ -94,7 +104,7 @@ describe("distribution spike screen", () => {
     const backupFolderProbe = new InMemoryBackupFolderProbe({
       folderToChoose: "/cloud/OneDrive",
     });
-    const app = render(<App backupFolderProbe={backupFolderProbe} />);
+    const app = renderApp(backupFolderProbe);
     const region = screen.getByRole("region", {
       name: "Tester le dossier de sauvegarde",
     });
@@ -107,7 +117,7 @@ describe("distribution spike screen", () => {
     expect(await within(region).findByText("/cloud/OneDrive")).toBeDefined();
 
     app.unmount();
-    render(<App backupFolderProbe={backupFolderProbe} />);
+    renderApp(backupFolderProbe);
 
     expect(
       await within(
@@ -120,7 +130,7 @@ describe("distribution spike screen", () => {
     const backupFolderProbe = new InMemoryBackupFolderProbe({
       rememberedFolder: "/cloud/iCloud Drive",
     });
-    render(<App backupFolderProbe={backupFolderProbe} />);
+    renderApp(backupFolderProbe);
     const region = screen.getByRole("region", {
       name: "Tester le dossier de sauvegarde",
     });
@@ -181,7 +191,7 @@ describe("distribution spike screen", () => {
     message: string;
   }[])("explains the $reason probe failure in French", async ({ options, message }) => {
     const backupFolderProbe = new InMemoryBackupFolderProbe(options);
-    render(<App backupFolderProbe={backupFolderProbe} />);
+    renderApp(backupFolderProbe);
     const region = screen.getByRole("region", {
       name: "Tester le dossier de sauvegarde",
     });
@@ -205,7 +215,7 @@ describe("distribution spike screen", () => {
       chooseFolder: () => folderChoice,
       probeFolder: async () => ({ status: "success" }),
     };
-    render(<App backupFolderProbe={backupFolderProbe} />);
+    renderApp(backupFolderProbe);
     const region = screen.getByRole("region", {
       name: "Tester le dossier de sauvegarde",
     });

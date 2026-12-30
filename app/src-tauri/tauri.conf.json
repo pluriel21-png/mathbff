@@ -22,6 +22,15 @@
       }
     ]
   },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/pluriel21-png/mathbff/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDU1MTU0RjE4NTE0M0Y1MkMKUldRczlVTlJHRThWVll0Wjc2MDlESDkrdmthU1BDWEtPRjFNNnJJWTFCVG1VWFRMM2ZjMHBGL1oK",
+      "requireSignedVersion": true
+    }
+  },
   "bundle": {
     "active": true,
     "targets": ["app", "dmg"],

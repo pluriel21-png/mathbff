@@ -38,14 +38,114 @@ body {
   font-weight: 400;
 }
 
+.spike-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+}
+
 .spike-screen h1 {
   margin: 0 0 8px;
   font-size: 2rem;
 }
 
+.running-version {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 .spike-screen > p {
   margin: 0;
   color: var(--muted);
+}
+
+.app-update-status {
+  min-height: 1.5em;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.app-update-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(20 35 31 / 45%);
+}
+
+.app-update-dialog {
+  width: min(560px, 100%);
+  padding: 36px 28px 26px;
+  border: 1px solid #d5e0d3;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 16px 48px rgb(20 35 31 / 22%);
+}
+
+.app-update-dialog h2 {
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.45rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.app-update-dialog > p {
+  margin: 0;
+  color: #33514a;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.app-update-feedback {
+  min-height: 1.5em;
+  margin-top: 10px;
+  color: #913d26;
+  font-size: 0.9rem;
+}
+
+.app-update-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.app-update-actions button {
+  min-height: 48px;
+  padding: 11px 16px;
+  border: 1px solid #8aa891;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.app-update-actions .app-update-install {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.app-update-actions button[aria-disabled="true"] {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.app-update-actions button:focus-visible {
+  outline: 3px solid #c4532f;
+  outline-offset: 3px;
 }
 
 .spike-example {
@@ -174,6 +274,31 @@ body {
 @media (max-width: 600px) {
   .spike-screen {
     padding: 32px 18px;
+  }
+
+  .spike-header {
+    align-items: flex-start;
+  }
+
+  .spike-screen h1 {
+    font-size: 1.65rem;
+  }
+
+  .running-version {
+    padding-top: 5px;
+    text-align: right;
+  }
+
+  .app-update-dialog {
+    padding: 28px 20px 20px;
+  }
+
+  .app-update-actions {
+    flex-direction: column-reverse;
+  }
+
+  .app-update-actions button {
+    width: 100%;
   }
 
   .spike-example {

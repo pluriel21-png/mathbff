@@ -4,6 +4,12 @@
     "beforeBuildCommand": "npm run build:e2e",
     "frontendDist": "../dist-e2e"
   },
+  "plugins": {
+    "updater": {
+      "endpoints": ["http://127.0.0.1:9/"],
+      "dangerousInsecureTransportProtocol": true
+    }
+  },
   "app": {
     "withGlobalTauri": true,
     "appDirectoriesOverride": "$TEMP/mathbff-e2e",
