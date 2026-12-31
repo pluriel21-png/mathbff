@@ -36,7 +36,7 @@ To run the checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run bui
 
 ## Desktop app
 
-M0 is building the Tauri shell in `app/src-tauri/`. It needs Rust 1.92 or later and, on macOS, Xcode.
+The Tauri app is in `app/src-tauri/`. It is still the near-empty shell of the distribution spike (M0). Building it needs Rust 1.92 or later and, on macOS, Xcode.
 
 - `npm run desktop:dev` starts the desktop app for development. It uses the same port as the content preview.
 - `npm run desktop:build` builds the app and installer for this computer, into `app/src-tauri/target/release/bundle/`. Do not share a locally built file: it contains local folder paths.
@@ -46,7 +46,7 @@ M0 is building the Tauri shell in `app/src-tauri/`. It needs Rust 1.92 or later 
 
 A tag `app-vX.Y.Z` builds a signed **draft** release ([release.yml](.github/workflows/release.yml)). The version must already be `X.Y.Z` in `app/package.json` and `app/src-tauri/Cargo.toml`.
 
-Before the first tag, in the repository settings:
+Releases rely on these repository settings:
 
 1. **Environments:** create `release`, with yourself as required reviewer, "Prevent self-review" off, administrator bypass off, and only **tags** matching `app-v*` allowed.
 2. Add `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as secrets of that environment only. Keep an offline backup of the key.

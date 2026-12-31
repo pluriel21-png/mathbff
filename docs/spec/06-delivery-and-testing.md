@@ -16,7 +16,7 @@ Tag `app-vX.Y.Z` → CI runs all tests, builds a universal macOS app and a per-u
 
 - macOS: ad-hoc signature (`signingIdentity: "-"`), no notarisation. First launch: System Settings → Privacy & Security → Open Anyway.
 - Windows: unsigned. SmartScreen: More info → Run anyway. WebView2 is normally already present. A PC where Smart App Control is enforced blocks the app and is not supported; check this before installing.
-- Write a one-page French installation guide with screenshots.
+- Write a one-page French installation guide with screenshots. On macOS it must say to move the app to Applications before opening it, or updates fail.
 
 ## Content release
 

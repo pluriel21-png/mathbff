@@ -22,11 +22,13 @@ The test pack is not a production release: do not publish it, install it in a st
 
 A near-empty Tauri app.
 
-- [ ] Installs and launches on a clean Apple Silicon Mac and on Windows 11 without paid certificates.
-- [ ] Updates itself from 0.0.1 to 0.0.2 through GitHub Releases on both; note any new warning.
-- [ ] Writes and reads a file in a user-chosen iCloud Drive and OneDrive folder, also after restart.
-- [ ] One WebDriver smoke test passes in CI on macOS and Windows using the embedded provider in a test build.
-- [ ] KaTeX and JSXGraph work under the intended CSP without remote assets or executable content.
+- [x] Installs and launches on a clean Apple Silicon Mac and on Windows 11 without paid certificates.
+- [x] Updates itself from 0.0.1 to 0.0.2 through GitHub Releases on both; note any new warning.
+- [x] Writes and reads a file in a user-chosen iCloud Drive and OneDrive folder, also after restart.
+- [x] One WebDriver smoke test passes in CI on macOS and Windows using the embedded provider in a test build.
+- [x] KaTeX and JSXGraph work under the intended CSP without remote assets or executable content.
+
+Verified on 2026-12-31: CI and release runs for `app-v0.0.1` and `app-v0.0.2`; the owner's manual checks for installation, self-update (no new warning) and cloud folders.
 
 ## M1. Content schemas and validator
 
